@@ -7,6 +7,7 @@
  *    - Execute as: Me (Owner)
  *    - Who has access: Anyone (required so public website can fetch content & submit enquiries)
  * 3. Store Script Properties (Project Settings -> Script Properties):
+ *    - SPREADSHEET_ID: <Your Google Sheet ID> (optional if script is bound to the sheet)
  *    - AUTH_PROVIDER: "firebase" OR "supabase"
  *    - FIREBASE_API_KEY: <Your Firebase Web API Key> (if using Firebase Auth)
  *    - SUPABASE_URL: <https://xxx.supabase.co> (if using Supabase Auth)
@@ -59,8 +60,20 @@ const HEADERS = {
   [TABS.ACTIVITY_LOGS]: ['id', 'timestamp', 'actorEmail', 'action', 'entityType', 'entityId', 'summary'],
 };
 
+const FALLBACK_SPREADSHEET_ID = '1Kr9xG5mYKdbBn_LOXPap2ReMVsvIZOi5HhogN--uPwI';
+
+function getSpreadsheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (ss) return ss;
+  var propId = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID') || FALLBACK_SPREADSHEET_ID;
+  if (propId) {
+    return SpreadsheetApp.openById(propId.trim());
+  }
+  throw new Error('Spreadsheet not bound. Set SPREADSHEET_ID in Script Properties.');
+}
+
 function setupDatabase() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet();
   Object.keys(HEADERS).forEach((tabName) => {
     let sheet = ss.getSheetByName(tabName);
     if (!sheet) {
@@ -224,7 +237,7 @@ function sanitizeValue(val) {
 }
 
 function getSheet(name) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet();
   let sheet = ss.getSheetByName(name);
   if (!sheet) {
     setupDatabase();
