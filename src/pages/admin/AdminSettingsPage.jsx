@@ -65,7 +65,7 @@ export function AdminSettingsPage() {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 text-sm font-semibold text-white shadow-lg disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 text-sm font-semibold text-white shadow-lg disabled:opacity-50 whitespace-nowrap shrink-0"
         >
           <Save className="w-4 h-4" />
           {saving ? 'Saving...' : 'Save All Settings'}

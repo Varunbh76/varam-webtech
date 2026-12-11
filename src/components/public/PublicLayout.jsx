@@ -25,7 +25,7 @@ export function PublicLayout() {
           target="_blank"
           rel="noreferrer"
           aria-label="Chat with VarAm WebTech on WhatsApp"
-          className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs shadow-xl shadow-emerald-950/50 transition-transform hover:scale-105"
+          className="fixed bottom-4 right-4 z-40 inline-flex items-center justify-center gap-2 w-11 h-11 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs shadow-xl shadow-emerald-950/50 transition-transform hover:scale-105"
         >
           <MessageCircle className="w-4 h-4" />
           <span className="hidden sm:inline">WhatsApp Us</span>

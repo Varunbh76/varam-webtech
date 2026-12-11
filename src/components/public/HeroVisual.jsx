@@ -147,34 +147,36 @@ export function HeroVisual() {
         </div>
       </motion.div>
 
-      {/* Floating Micro-Cards */}
-      <motion.div
-        animate={{ y: [0, -10, 0] }}
-        transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-        className="hidden sm:flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl glass-dark border border-cyan-400/30 shadow-xl absolute -bottom-5 -left-6"
-      >
-        <div className="w-8 h-8 rounded-lg bg-cyan-500/20 flex items-center justify-center text-cyan-300">
-          <Zap className="w-4 h-4" />
-        </div>
-        <div>
-          <p className="text-[11px] text-slate-400 leading-none">Performance</p>
-          <p className="text-xs font-bold text-white mt-1">99+ Lighthouse Ready</p>
-        </div>
-      </motion.div>
+      {/* Floating Micro-Cards Dock (Zero Overlap) */}
+      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 relative z-10">
+        <motion.div
+          animate={{ y: [0, -5, 0] }}
+          transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+          className="flex items-center gap-3 px-4 py-3 rounded-xl glass-dark border border-cyan-400/30 shadow-xl"
+        >
+          <div className="w-9 h-9 rounded-lg bg-cyan-500/20 flex items-center justify-center text-cyan-300 shrink-0">
+            <Zap className="w-4 h-4" />
+          </div>
+          <div>
+            <p className="text-[11px] text-slate-400 leading-none">Performance</p>
+            <p className="text-xs font-bold text-white mt-1">99+ Lighthouse Ready</p>
+          </div>
+        </motion.div>
 
-      <motion.div
-        animate={{ y: [0, 10, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-        className="hidden sm:flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl glass-dark border border-violet-400/30 shadow-xl absolute -top-5 -right-4"
-      >
-        <div className="w-8 h-8 rounded-lg bg-violet-500/20 flex items-center justify-center text-violet-300">
-          <Shield className="w-4 h-4" />
-        </div>
-        <div>
-          <p className="text-[11px] text-slate-400 leading-none">Security</p>
-          <p className="text-xs font-bold text-white mt-1">Auth + Sanitised Leads</p>
-        </div>
-      </motion.div>
+        <motion.div
+          animate={{ y: [0, 5, 0] }}
+          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+          className="flex items-center gap-3 px-4 py-3 rounded-xl glass-dark border border-violet-400/30 shadow-xl"
+        >
+          <div className="w-9 h-9 rounded-lg bg-violet-500/20 flex items-center justify-center text-violet-300 shrink-0">
+            <Shield className="w-4 h-4" />
+          </div>
+          <div>
+            <p className="text-[11px] text-slate-400 leading-none">Security</p>
+            <p className="text-xs font-bold text-white mt-1">Auth + Sanitised Leads</p>
+          </div>
+        </motion.div>
+      </div>
     </div>
   );
 }
