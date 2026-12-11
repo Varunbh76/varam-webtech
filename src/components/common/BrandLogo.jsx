@@ -87,7 +87,9 @@ export function BrandLogo({
             {companyName.includes('WebTech') ? (
               <>
                 {companyName.replace('WebTech', '').trim()}{' '}
-                <span className={isLightBg ? 'text-blue-600' : 'text-cyan-400'}>
+                <span
+                  className={isLightBg ? 'text-electric' : 'text-brand-accent'}
+                >
                   WebTech
                 </span>
               </>

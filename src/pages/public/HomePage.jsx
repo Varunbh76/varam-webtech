@@ -86,7 +86,7 @@ export function HomePage() {
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ delay: 0.55, duration: 0.7, ease: 'easeOut' }}
-                className="block h-1 w-32 mt-4 rounded-full origin-left bg-gradient-to-r from-blue-500 via-violet-500 to-cyan-400"
+                className="block h-1 w-32 mt-4 rounded-full origin-left bg-brand-gradient"
               />
             </motion.h1>
 
@@ -108,7 +108,7 @@ export function HomePage() {
               <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
                 <Link
                   to="/contact"
-                  className="cta-shimmer inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm sm:text-base text-white bg-gradient-to-r from-blue-600 via-violet-600 to-cyan-500 bg-[length:200%_200%] hover:bg-right transition-all duration-500 shadow-xl shadow-blue-600/30"
+                  className="cta-shimmer inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm sm:text-base text-white bg-brand-gradient transition-all duration-500 shadow-xl"
                 >
                   <span>{hero.primaryCtaLabel || 'Get a Free Quote'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -200,7 +200,7 @@ export function HomePage() {
                 <motion.div
                   whileHover={{ rotate: [0, -8, 8, 0], scale: 1.1 }}
                   transition={{ duration: 0.4 }}
-                  className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20"
+                  className="w-12 h-12 rounded-xl bg-brand-gradient text-white flex items-center justify-center shadow-md"
                 >
                   <IconResolver name={item.icon} className="w-6 h-6" />
                 </motion.div>
@@ -439,7 +439,7 @@ export function HomePage() {
                     to={`/contact?service=${encodeURIComponent(pkg.name)}`}
                     className={`mt-8 w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm transition ${
                       pkg.highlighted
-                        ? 'cta-shimmer bg-gradient-to-r from-blue-600 to-violet-600 text-white shadow-lg shadow-blue-600/30'
+                        ? 'cta-shimmer bg-brand-gradient text-white shadow-lg'
                         : 'bg-white/5 hover:bg-white/10 text-white border border-white/15'
                     }`}
                   >
@@ -567,7 +567,7 @@ export function HomePage() {
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link
               to="/contact"
-              className="inline-flex items-center gap-2 px-7 py-4 rounded-xl font-semibold text-white bg-gradient-to-r from-blue-600 via-violet-600 to-cyan-500 shadow-xl shadow-blue-600/30 hover:scale-[1.02] transition-transform"
+              className="cta-shimmer inline-flex items-center gap-2 px-7 py-4 rounded-xl font-semibold text-white bg-brand-gradient shadow-xl hover:scale-[1.02] transition-transform"
             >
               Get Your Free Quote
               <ArrowRight className="w-4 h-4" />

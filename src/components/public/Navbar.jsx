@@ -37,7 +37,7 @@ export function Navbar() {
       {/* Top Reading / Scroll Progress Bar */}
       <motion.div
         style={{ scaleX }}
-        className="fixed top-0 left-0 right-0 h-[3px] origin-left bg-gradient-to-r from-blue-500 via-violet-500 to-cyan-400 z-[60]"
+        className="fixed top-0 left-0 right-0 h-[3px] origin-left bg-brand-gradient z-[60]"
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         <Link to="/" aria-label="VarAm WebTech Home" className="focus:outline-none">
@@ -60,7 +60,7 @@ export function Navbar() {
               className={({ isActive }) =>
                 `px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
                   isActive
-                    ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white shadow-md shadow-blue-600/25'
+                    ? 'bg-brand-gradient text-white shadow-md'
                     : 'text-slate-300 hover:text-white hover:bg-white/5'
                 }`
               }
@@ -74,7 +74,7 @@ export function Navbar() {
         <div className="hidden lg:flex items-center gap-3">
           <Link
             to="/contact"
-            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-blue-600 via-violet-600 to-cyan-500 bg-[length:200%_200%] hover:bg-right transition-all duration-500 shadow-lg shadow-blue-600/30"
+            className="cta-shimmer group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-brand-gradient transition-all duration-500 shadow-lg"
           >
             <Sparkles className="w-4 h-4" />
             <span>Get a Free Quote</span>

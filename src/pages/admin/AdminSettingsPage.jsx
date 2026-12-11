@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Save, Palette, Globe, Phone, Bell, Building } from 'lucide-react';
+import { Save, Palette, Globe, Phone, Bell, Building, Sparkles, RefreshCw, Check } from 'lucide-react';
 import { useSiteData } from '../../context/SiteDataContext';
+import { THEME_PRESETS } from '../../data/themePresets';
 import { apiClient } from '../../services/apiClient';
 import { useToast } from '../../components/common/ToastProvider';
 
 export function AdminSettingsPage() {
-  const { siteData, refreshSiteData } = useSiteData();
+  const { siteData, refreshSiteData, applyThemeTokens } = useSiteData();
   const { addToast } = useToast();
   const [form, setForm] = useState(() => structuredClone(siteData.settings));
   const [saving, setSaving] = useState(false);
@@ -54,6 +55,13 @@ export function AdminSettingsPage() {
     if (form.notifications?.notifyAdminEmail?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.notifications.notifyAdminEmail.trim())) {
       addToast('Enter a valid Admin Notification Email.', 'error');
       return;
+    }
+    const themeKeys = ['navy', 'primary', 'secondary', 'accent', 'surface'];
+    for (const k of themeKeys) {
+      if (form.theme?.[k] && !/^#[0-9A-Fa-f]{6}$/.test(form.theme[k].trim())) {
+        addToast(`Invalid hex colour for ${k}. Use format #RRGGBB.`, 'error');
+        return;
+      }
     }
     setSaving(true);
     try {
@@ -144,35 +152,176 @@ export function AdminSettingsPage() {
         </div>
       </div>
 
-      {/* Theme Colours */}
-      <div className="p-6 rounded-2xl bg-[#0F172A] border border-white/10 space-y-4">
-        <h2 className="font-display text-lg font-bold text-white flex items-center gap-2">
-          <Palette className="w-5 h-5 text-violet-400" />
-          Website Colours & Theme Tokens
-        </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 text-xs">
-          {[
-            ['navy', 'Deep Navy'],
-            ['primary', 'Electric Blue'],
-            ['secondary', 'Violet'],
-            ['accent', 'Cyan Accent'],
-            ['surface', 'Light Surface'],
-          ].map(([key, label]) => (
-            <div key={key} className="p-3 rounded-xl bg-[#080D1C] border border-white/10 space-y-2">
-              <label className="block text-slate-300 font-medium">{label}</label>
-              <div className="flex items-center gap-2">
-                <input
-                  type="color"
-                  value={form.theme?.[key] || '#2563EB'}
-                  onChange={(e) => updateNested('theme', key, e.target.value)}
-                  className="w-9 h-9 rounded cursor-pointer bg-transparent border-0"
-                />
-                <span className="font-mono text-[11px] text-slate-400">
-                  {form.theme?.[key]}
-                </span>
-              </div>
+      {/* Theme Colours: 16 Presets + Auto-Cycle + Custom Color Picker */}
+      <div className="p-6 rounded-2xl bg-[#0F172A] border border-white/10 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-lg font-bold text-white flex items-center gap-2">
+              <Palette className="w-5 h-5 text-violet-400" />
+              Website Colours & Theme Tokens
+            </h2>
+            <p className="text-xs text-slate-400 mt-1">
+              Choose from {THEME_PRESETS.length} curated templates, enable automatic colour cycling, or pick custom hex colours.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const def = THEME_PRESETS[0];
+              const nextTheme = {
+                ...form.theme,
+                activePresetId: def.id,
+                navy: def.navy,
+                primary: def.primary,
+                secondary: def.secondary,
+                accent: def.accent,
+                surface: def.surface,
+              };
+              setForm((prev) => ({ ...prev, theme: nextTheme }));
+              applyThemeTokens?.(nextTheme);
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-300 self-start"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            Reset to Default
+          </button>
+        </div>
+
+        {/* Auto Colour Change Controls */}
+        <div className="p-4 rounded-xl bg-[#080D1C] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+          <label className="flex items-start sm:items-center gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={Boolean(form.theme?.autoRotateEnabled)}
+              onChange={(e) => updateNested('theme', 'autoRotateEnabled', e.target.checked)}
+              className="mt-0.5 sm:mt-0 rounded"
+            />
+            <div>
+              <span className="font-semibold text-white inline-flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+                Enable Auto Colour Change (Cycles across all {THEME_PRESETS.length} templates live)
+              </span>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                Smoothly transitions website colours automatically on the public site.
+              </p>
             </div>
-          ))}
+          </label>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-slate-400">Interval:</span>
+            <select
+              value={Number(form.theme?.autoRotateIntervalSec) || 10}
+              onChange={(e) => updateNested('theme', 'autoRotateIntervalSec', Number(e.target.value))}
+              className="px-3 py-1.5 rounded-lg bg-[#0F172A] border border-white/15 text-white"
+            >
+              <option value={6}>Every 6 sec</option>
+              <option value={10}>Every 10 sec</option>
+              <option value={20}>Every 20 sec</option>
+              <option value={30}>Every 30 sec</option>
+            </select>
+          </div>
+        </div>
+
+        {/* 16 Curated Colour Templates */}
+        <div className="space-y-2.5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Theme Templates ({THEME_PRESETS.length} Presets)
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            {THEME_PRESETS.map((preset) => {
+              const isSelected =
+                form.theme?.activePresetId === preset.id ||
+                (form.theme?.navy === preset.navy &&
+                  form.theme?.primary === preset.primary &&
+                  form.theme?.accent === preset.accent);
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => {
+                    const nextTheme = {
+                      ...form.theme,
+                      activePresetId: preset.id,
+                      navy: preset.navy,
+                      primary: preset.primary,
+                      secondary: preset.secondary,
+                      accent: preset.accent,
+                      surface: preset.surface,
+                    };
+                    setForm((prev) => ({ ...prev, theme: nextTheme }));
+                    applyThemeTokens?.(nextTheme);
+                  }}
+                  className={`p-3 rounded-xl border text-left transition flex flex-col gap-2 ${
+                    isSelected
+                      ? 'bg-blue-600/15 border-cyan-400/70 shadow-md shadow-blue-950/40'
+                      : 'bg-[#080D1C] border-white/10 hover:border-white/25'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-white truncate">{preset.name}</span>
+                    {isSelected && <Check className="w-3.5 h-3.5 text-cyan-400 shrink-0" />}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {[preset.navy, preset.primary, preset.secondary, preset.accent, preset.surface].map((hex, i) => (
+                      <span
+                        key={`${preset.id}-${i}`}
+                        className="w-5 h-5 rounded-md border border-white/20"
+                        style={{ backgroundColor: hex }}
+                        title={hex}
+                      />
+                    ))}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Custom Colour Pickers + Hex Inputs */}
+        <div className="space-y-2.5 pt-2 border-t border-white/10">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Custom Colour Change (Pick or Enter Any Hex)
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+            {[
+              ['navy', 'Deep / Dark Bg'],
+              ['primary', 'Primary Brand'],
+              ['secondary', 'Secondary Gradient'],
+              ['accent', 'Accent Highlight'],
+              ['surface', 'Light Section Bg'],
+            ].map(([key, label]) => (
+              <div key={key} className="p-3 rounded-xl bg-[#080D1C] border border-white/10 space-y-2">
+                <label className="block text-slate-300 font-medium">{label}</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={form.theme?.[key] || '#2563EB'}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      const nextTheme = { ...form.theme, activePresetId: 'custom', [key]: val };
+                      setForm((prev) => ({ ...prev, theme: nextTheme }));
+                      applyThemeTokens?.(nextTheme);
+                    }}
+                    className="w-9 h-9 rounded cursor-pointer bg-transparent border-0 shrink-0"
+                  />
+                  <input
+                    type="text"
+                    value={form.theme?.[key] || ''}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      const nextTheme = { ...form.theme, activePresetId: 'custom', [key]: val };
+                      setForm((prev) => ({ ...prev, theme: nextTheme }));
+                      if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+                        applyThemeTokens?.(nextTheme);
+                      }
+                    }}
+                    placeholder="#2563EB"
+                    className="w-full px-2 py-1.5 rounded-lg bg-[#0F172A] border border-white/10 font-mono text-[11px] text-slate-200"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { DEFAULT_SITE_DATA } from '../data/defaultSiteData';
+import { THEME_PRESETS } from '../data/themePresets';
 import { apiClient } from '../services/apiClient';
 
 const SiteDataContext = createContext(null);
@@ -111,7 +112,23 @@ export function SiteDataProvider({ children }) {
   }, [refreshSiteData]);
 
   useEffect(() => {
-    applyThemeTokens(siteData.settings?.theme);
+    const theme = siteData.settings?.theme || {};
+    applyThemeTokens(theme);
+
+    if (!theme.autoRotateEnabled) return undefined;
+
+    const intervalMs = Math.max(4, Number(theme.autoRotateIntervalSec) || 10) * 1000;
+    let idx = Math.max(
+      0,
+      THEME_PRESETS.findIndex((p) => p.id === theme.activePresetId)
+    );
+
+    const timer = setInterval(() => {
+      idx = (idx + 1) % THEME_PRESETS.length;
+      applyThemeTokens(THEME_PRESETS[idx]);
+    }, intervalMs);
+
+    return () => clearInterval(timer);
   }, [siteData.settings?.theme]);
 
   return (
@@ -122,6 +139,7 @@ export function SiteDataProvider({ children }) {
         loading,
         backendConnected,
         refreshSiteData,
+        applyThemeTokens,
       }}
     >
       {children}

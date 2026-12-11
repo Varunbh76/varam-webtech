@@ -11,7 +11,7 @@ export function PublicLayout() {
   const whatsapp = siteData.settings?.contact?.whatsapp;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#080D1C] text-white">
+    <div className="min-h-screen flex flex-col bg-navy-900 text-white theme-transition">
       <Navbar />
       <main className="flex-1">
         <Outlet />

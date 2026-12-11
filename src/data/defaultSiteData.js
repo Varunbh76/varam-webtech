@@ -9,11 +9,14 @@ export const DEFAULT_SITE_DATA = {
       faviconUrl: '/favicon.svg',
     },
     theme: {
+      activePresetId: 'varam-signature',
       navy: '#080D1C',
       primary: '#2563EB',
       secondary: '#7C3AED',
       accent: '#06B6D4',
       surface: '#F5F7FF',
+      autoRotateEnabled: false,
+      autoRotateIntervalSec: 10,
     },
     contact: {
       email: 'hello@varamwebtech.in',
