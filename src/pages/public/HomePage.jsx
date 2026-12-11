@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
   CheckCircle2,
@@ -13,6 +13,8 @@ import {
 import { useSiteData } from '../../context/SiteDataContext';
 import { SeoHead } from '../../components/common/SeoHead';
 import { HeroVisual } from '../../components/public/HeroVisual';
+import { AnimatedTechBackdrop } from '../../components/public/AnimatedTechBackdrop';
+import { TechMarquee } from '../../components/public/TechMarquee';
 import { AnimatedCounter } from '../../components/common/AnimatedCounter';
 import { IconResolver } from '../../components/common/IconResolver';
 import { PortfolioCard } from '../../components/public/PortfolioCard';
@@ -40,57 +42,83 @@ export function HomePage() {
     <>
       <SeoHead pageKey="home" canonicalPath="/" />
 
-      {/* 1. HERO SECTION (Dark Navy) */}
+      {/* 1. HERO SECTION (Dark Navy + Interactive Canvas Particle Network) */}
       <section className="relative overflow-hidden bg-[#080D1C] pt-32 pb-20 lg:pt-40 lg:pb-28 grid-mesh-dark">
-        {/* Background Glowing Blobs */}
-        <div className="absolute -top-32 -left-32 w-96 h-96 bg-blue-600/25 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute top-20 right-0 w-[28rem] h-[28rem] bg-violet-600/20 rounded-full blur-[130px] pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 w-72 h-72 bg-cyan-500/15 rounded-full blur-[110px] pointer-events-none" />
+        <AnimatedTechBackdrop />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.65, ease: 'easeOut' }}
             className="lg:col-span-6 space-y-6"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-400/30 text-cyan-300 text-xs font-semibold tracking-wider uppercase">
-              <Sparkles className="w-3.5 h-3.5" />
+            <motion.div
+              initial={{ opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.1, duration: 0.5 }}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-400/30 text-cyan-300 text-xs font-semibold tracking-wider uppercase"
+            >
+              <Sparkles className="w-3.5 h-3.5 animate-pulse" />
               <span>{hero.badge}</span>
-            </div>
+            </motion.div>
 
-            <h1 className="font-display text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight text-white leading-[1.08]">
+            <motion.h1
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.18, duration: 0.6 }}
+              className="font-display text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight text-white leading-[1.08]"
+            >
               {hero.headline}
-            </h1>
+            </motion.h1>
 
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.28, duration: 0.55 }}
+              className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl"
+            >
               {hero.subheadline}
-            </p>
+            </motion.p>
 
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm sm:text-base text-white bg-gradient-to-r from-blue-600 via-violet-600 to-cyan-500 bg-[length:200%_200%] hover:bg-right transition-all duration-500 shadow-xl shadow-blue-600/30"
-              >
-                <span>{hero.primaryCtaLabel || 'Get a Free Quote'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to="/services"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm sm:text-base text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 transition"
-              >
-                <span>{hero.secondaryCtaLabel || 'Explore Our Services'}</span>
-              </Link>
-            </div>
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.36, duration: 0.5 }}
+              className="flex flex-wrap gap-3 pt-2"
+            >
+              <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm sm:text-base text-white bg-gradient-to-r from-blue-600 via-violet-600 to-cyan-500 bg-[length:200%_200%] hover:bg-right transition-all duration-500 shadow-xl shadow-blue-600/30"
+                >
+                  <span>{hero.primaryCtaLabel || 'Get a Free Quote'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+                <Link
+                  to="/services"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm sm:text-base text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 transition"
+                >
+                  <span>{hero.secondaryCtaLabel || 'Explore Our Services'}</span>
+                </Link>
+              </motion.div>
+            </motion.div>
 
-            <div className="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-300">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.48, duration: 0.6 }}
+              className="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-300"
+            >
               {(hero.highlights || []).map((item) => (
                 <span key={item} className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-cyan-400" />
                   {item}
                 </span>
               ))}
-            </div>
+            </motion.div>
           </motion.div>
 
           <div className="lg:col-span-6">
@@ -99,17 +127,21 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* ANIMATED CAPABILITIES MARQUEE */}
+      <TechMarquee />
+
       {/* 2. ANIMATED STATISTICS BAR */}
-      <section className="bg-[#0B1224] border-y border-white/10 py-12">
+      <section className="bg-[#0B1224] border-b border-white/10 py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-6">
           {stats.map((stat, idx) => (
             <motion.div
               key={stat.id || stat.label}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 20, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: true }}
-              transition={{ delay: idx * 0.08 }}
-              className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 text-center sm:text-left"
+              transition={{ delay: idx * 0.09, duration: 0.45 }}
+              whileHover={{ y: -4, borderColor: 'rgba(6, 182, 212, 0.45)' }}
+              className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 text-center sm:text-left transition-colors"
             >
               <p className="font-display text-3xl sm:text-4xl font-bold text-gradient">
                 <AnimatedCounter value={stat.value} suffix={stat.suffix} />
@@ -188,11 +220,12 @@ export function HomePage() {
             {activeServices.map((srv, idx) => (
               <motion.div
                 key={srv.id}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: idx * 0.06 }}
-                className="group p-6 rounded-2xl bg-[#0F172A]/85 border border-white/10 hover:border-blue-500/45 transition-all flex flex-col justify-between"
+                transition={{ delay: idx * 0.07, duration: 0.45 }}
+                whileHover={{ y: -6, borderColor: 'rgba(59, 130, 246, 0.55)' }}
+                className="group p-6 rounded-2xl bg-[#0F172A]/85 border border-white/10 transition-colors flex flex-col justify-between shadow-lg hover:shadow-blue-950/50"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
@@ -406,10 +439,15 @@ export function HomePage() {
           </div>
 
           <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-            {activeTestimonials.map((t) => (
-              <div
+            {activeTestimonials.map((t, idx) => (
+              <motion.div
                 key={t.id}
-                className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: idx * 0.08 }}
+                whileHover={{ y: -5 }}
+                className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-violet-400/40 transition-colors flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -428,7 +466,7 @@ export function HomePage() {
                     {t.role} · {t.company}
                   </p>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -467,11 +505,21 @@ export function HomePage() {
                       }`}
                     />
                   </button>
-                  {isOpen && (
-                    <div className="px-6 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-                      {faq.answer}
-                    </div>
-                  )}
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.25, ease: 'easeInOut' }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-6 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                          {faq.answer}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}

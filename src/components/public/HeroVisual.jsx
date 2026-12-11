@@ -1,21 +1,12 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import {
-  ShoppingCart,
-  Activity,
-  TrendingUp,
-  CheckCircle2,
-  Sparkles,
-  Shield,
-  Zap,
-} from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { CheckCircle2, Shield, Zap } from 'lucide-react';
 
 const PREVIEW_TABS = [
   {
     id: 'ecommerce',
     label: 'E-Commerce',
     url: 'shop.aetherwear.demo',
-    accent: 'from-blue-500 to-cyan-400',
     badge: 'Sample Concept',
     headline: 'AetherWear Storefront',
     metricLabel: 'Checkout Speed',
@@ -29,7 +20,6 @@ const PREVIEW_TABS = [
     id: 'gym',
     label: 'Gym & Fitness',
     url: 'ironpulse.fitness.demo',
-    accent: 'from-cyan-500 to-emerald-400',
     badge: 'Sample Concept',
     headline: 'IronPulse Athletics',
     metricLabel: 'Trial Flow',
@@ -43,7 +33,6 @@ const PREVIEW_TABS = [
     id: 'corporate',
     label: 'Corporate',
     url: 'vanguard.advisory.demo',
-    accent: 'from-violet-500 to-blue-500',
     badge: 'Sample Concept',
     headline: 'Vanguard Nexus B2B',
     metricLabel: 'SEO Score',
@@ -56,19 +45,56 @@ const PREVIEW_TABS = [
 ];
 
 export function HeroVisual() {
-  const [activeTab, setActiveTab] = useState(PREVIEW_TABS[0]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [pausedAuto, setPausedAuto] = useState(false);
+
+  // Interactive 3D tilt values
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [6, -6]), { stiffness: 150, damping: 20 });
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-7, 7]), { stiffness: 150, damping: 20 });
+
+  useEffect(() => {
+    if (pausedAuto) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % PREVIEW_TABS.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [pausedAuto]);
+
+  const activeTab = PREVIEW_TABS[activeIndex];
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
 
   return (
-    <div className="relative w-full max-w-xl mx-auto lg:ml-auto perspective-[1200px]">
-      {/* Ambient Glow */}
-      <div className="absolute -inset-6 bg-gradient-to-tr from-blue-600/30 via-violet-600/25 to-cyan-500/25 rounded-3xl blur-3xl animate-pulse-glow pointer-events-none" />
-
-      {/* Main 3D-inspired Glass Browser Frame */}
+    <div
+      className="relative w-full max-w-xl mx-auto lg:ml-auto"
+      style={{ perspective: 1200 }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+    >
+      {/* Ambient Animated Glow */}
       <motion.div
-        initial={{ opacity: 0, y: 24, rotateY: -6 }}
-        animate={{ opacity: 1, y: 0, rotateY: 0 }}
+        animate={{ opacity: [0.45, 0.85, 0.45], scale: [0.98, 1.03, 0.98] }}
+        transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+        className="absolute -inset-6 bg-gradient-to-tr from-blue-600/30 via-violet-600/25 to-cyan-500/25 rounded-3xl blur-3xl pointer-events-none"
+      />
+
+      {/* Main 3D-tilted Glass Browser Frame */}
+      <motion.div
+        initial={{ opacity: 0, y: 26, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.75, ease: 'easeOut' }}
-        whileHover={{ rotateY: -2, rotateX: 2 }}
+        style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
         className="relative rounded-2xl glass-dark shadow-2xl shadow-blue-950/60 overflow-hidden border border-white/15"
       >
         {/* Top Window Chrome */}
@@ -86,58 +112,84 @@ export function HeroVisual() {
           </span>
         </div>
 
-        {/* Interactive Switcher Pills */}
+        {/* Interactive Switcher Pills with layoutId slide */}
         <div className="flex items-center gap-1.5 px-4 pt-4">
-          {PREVIEW_TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                activeTab.id === tab.id
-                  ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white shadow-md'
-                  : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          {PREVIEW_TABS.map((tab, idx) => {
+            const isActive = idx === activeIndex;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setPausedAuto(true);
+                  setActiveIndex(idx);
+                }}
+                className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                  isActive ? 'text-white' : 'text-slate-400 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="heroPreviewPill"
+                    transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                    className="absolute inset-0 rounded-lg bg-gradient-to-r from-blue-600 to-violet-600 shadow-md -z-10"
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Preview Stage */}
-        <div className="p-5 space-y-4">
-          <div className="p-4 rounded-xl bg-gradient-to-br from-white/[0.06] to-white/[0.02] border border-white/10 flex items-center justify-between gap-4">
-            <div>
-              <p className="text-[11px] uppercase tracking-widest text-cyan-300 font-semibold">
-                Live Architecture Preview
-              </p>
-              <h3 className="font-display text-lg font-bold text-white mt-0.5">
-                {activeTab.headline}
-              </h3>
-            </div>
-            <div className="text-right">
-              <p className="text-[11px] text-slate-400">{activeTab.metricLabel}</p>
-              <p className="font-mono text-sm font-bold text-emerald-400">{activeTab.metricVal}</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            {activeTab.cards.map((c) => (
-              <div
-                key={c.title}
-                className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-blue-400/40 transition"
-              >
-                <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 mb-2">
-                  {c.tag}
-                </span>
-                <p className="text-sm font-semibold text-white leading-tight">{c.title}</p>
-                <p className="text-xs font-mono text-cyan-300 mt-2">{c.price}</p>
+        {/* Animated Preview Stage */}
+        <div className="p-5">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.28 }}
+              className="space-y-4"
+            >
+              <div className="p-4 rounded-xl bg-gradient-to-br from-white/[0.06] to-white/[0.02] border border-white/10 flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-[11px] uppercase tracking-widest text-cyan-300 font-semibold">
+                    Live Architecture Preview
+                  </p>
+                  <h3 className="font-display text-lg font-bold text-white mt-0.5">
+                    {activeTab.headline}
+                  </h3>
+                </div>
+                <div className="text-right">
+                  <p className="text-[11px] text-slate-400">{activeTab.metricLabel}</p>
+                  <p className="font-mono text-sm font-bold text-emerald-400">{activeTab.metricVal}</p>
+                </div>
               </div>
-            ))}
-          </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                {activeTab.cards.map((c, cIdx) => (
+                  <motion.div
+                    key={c.title}
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: cIdx * 0.08 }}
+                    whileHover={{ y: -3, borderColor: 'rgba(56, 189, 248, 0.5)' }}
+                    className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 transition-colors"
+                  >
+                    <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 mb-2">
+                      {c.tag}
+                    </span>
+                    <p className="text-sm font-semibold text-white leading-tight">{c.title}</p>
+                    <p className="text-xs font-mono text-cyan-300 mt-2">{c.price}</p>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          </AnimatePresence>
 
           {/* Code / Performance Bar */}
-          <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs text-slate-400">
+          <div className="mt-4 flex items-center justify-between pt-3 border-t border-white/10 text-xs text-slate-400">
             <span className="inline-flex items-center gap-1.5 text-emerald-300">
               <CheckCircle2 className="w-3.5 h-3.5" />
               Mobile + SEO + Admin CMS Ready
@@ -151,7 +203,8 @@ export function HeroVisual() {
       <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 relative z-10">
         <motion.div
           animate={{ y: [0, -5, 0] }}
-          transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+          transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+          whileHover={{ scale: 1.03 }}
           className="flex items-center gap-3 px-4 py-3 rounded-xl glass-dark border border-cyan-400/30 shadow-xl"
         >
           <div className="w-9 h-9 rounded-lg bg-cyan-500/20 flex items-center justify-center text-cyan-300 shrink-0">
@@ -165,7 +218,8 @@ export function HeroVisual() {
 
         <motion.div
           animate={{ y: [0, 5, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+          transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+          whileHover={{ scale: 1.03 }}
           className="flex items-center gap-3 px-4 py-3 rounded-xl glass-dark border border-violet-400/30 shadow-xl"
         >
           <div className="w-9 h-9 rounded-lg bg-violet-500/20 flex items-center justify-center text-violet-300 shrink-0">

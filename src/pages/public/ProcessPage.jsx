@@ -29,8 +29,14 @@ export function ProcessPage() {
 
       <section className="bg-[#0B1224] py-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          {/* Vertical Spine */}
-          <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-blue-500/60 via-violet-500/60 to-cyan-500/60 -translate-x-1/2" />
+          {/* Vertical Animated Spine */}
+          <motion.div
+            initial={{ scaleY: 0 }}
+            whileInView={{ scaleY: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.9, ease: 'easeOut' }}
+            className="hidden md:block absolute left-1/2 top-0 bottom-0 w-px origin-top bg-gradient-to-b from-blue-500/70 via-violet-500/70 to-cyan-500/70 -translate-x-1/2"
+          />
 
           <div className="space-y-10">
             {steps.map((item, idx) => {
@@ -62,10 +68,13 @@ export function ProcessPage() {
                     <p className="mt-2 text-sm text-slate-300 leading-relaxed">{item.description}</p>
                   </div>
 
-                  {/* Center Node */}
-                  <div className="hidden md:flex w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-violet-600 border-4 border-[#0B1224] items-center justify-center font-mono text-xs font-bold text-white shadow-lg z-10 shrink-0">
+                  {/* Center Animated Node */}
+                  <motion.div
+                    whileHover={{ scale: 1.2 }}
+                    className="hidden md:flex w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-violet-600 border-4 border-[#0B1224] items-center justify-center font-mono text-xs font-bold text-white shadow-lg shadow-blue-600/30 z-10 shrink-0"
+                  >
                     {item.step}
-                  </div>
+                  </motion.div>
 
                   <div className="hidden md:block w-[calc(50%-2rem)]" />
                 </motion.div>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X, ArrowRight, Sparkles } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { BrandLogo } from '../common/BrandLogo';
 import { useSiteData } from '../../context/SiteDataContext';
 
@@ -10,6 +10,8 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
 
   const branding = siteData.settings?.branding || {};
   const navLinks = siteData.content?.navigation || [];
@@ -32,6 +34,11 @@ export function Navbar() {
           : 'bg-[#080D1C]/75 backdrop-blur-md py-4'
       }`}
     >
+      {/* Top Reading / Scroll Progress Bar */}
+      <motion.div
+        style={{ scaleX }}
+        className="fixed top-0 left-0 right-0 h-[3px] origin-left bg-gradient-to-r from-blue-500 via-violet-500 to-cyan-400 z-[60]"
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         <Link to="/" aria-label="VarAm WebTech Home" className="focus:outline-none">
           <BrandLogo

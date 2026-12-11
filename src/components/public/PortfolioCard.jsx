@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 import { motion } from 'framer-motion';
 import { Eye, Sparkles } from 'lucide-react';
 
@@ -11,17 +11,20 @@ const CATEGORY_GRADIENTS = {
   'Personal Portfolio': 'from-sky-500/30 via-indigo-600/20 to-slate-900/40',
 };
 
-export function PortfolioCard({ project, onOpenDemo }) {
+export const PortfolioCard = forwardRef(function PortfolioCard({ project, onOpenDemo }, ref) {
   const gradient = CATEGORY_GRADIENTS[project.category] || 'from-blue-600/30 via-violet-600/20 to-slate-900/40';
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      ref={ref}
+      layout
+      initial={{ opacity: 0, y: 24, scale: 0.97 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.94 }}
       viewport={{ once: true, margin: '-40px' }}
-      whileHover={{ y: -6 }}
+      whileHover={{ y: -8 }}
       transition={{ duration: 0.35 }}
-      className="group rounded-2xl bg-[#0F172A]/90 border border-white/10 hover:border-cyan-400/40 overflow-hidden flex flex-col shadow-xl shadow-black/30 transition-colors"
+      className="group rounded-2xl bg-[#0F172A]/90 border border-white/10 hover:border-cyan-400/50 overflow-hidden flex flex-col shadow-xl shadow-black/30 hover:shadow-cyan-950/40 transition-colors"
     >
       {/* Preview Surface */}
       <div className={`relative h-52 bg-gradient-to-br ${gradient} p-5 flex flex-col justify-between overflow-hidden`}>
@@ -89,16 +92,18 @@ export function PortfolioCard({ project, onOpenDemo }) {
             ))}
           </div>
 
-          <button
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
             onClick={() => onOpenDemo(project)}
             className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-gradient-to-r hover:from-blue-600 hover:to-violet-600 border border-white/10 hover:border-transparent text-sm font-semibold text-white transition-all"
           >
             <Eye className="w-4 h-4" />
             View Interactive Demo
-          </button>
+          </motion.button>
         </div>
       </div>
     </motion.article>
   );
-}
+});

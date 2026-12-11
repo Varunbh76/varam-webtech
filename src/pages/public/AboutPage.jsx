@@ -36,21 +36,34 @@ export function AboutPage() {
       {/* Vision & Mission */}
       <section className="bg-[#0B1224] py-16 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="p-8 rounded-2xl bg-gradient-to-br from-blue-600/15 to-transparent border border-blue-500/30">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            whileHover={{ y: -4 }}
+            className="p-8 rounded-2xl bg-gradient-to-br from-blue-600/15 to-transparent border border-blue-500/30 transition-transform"
+          >
             <div className="w-12 h-12 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center mb-4">
               <Compass className="w-6 h-6" />
             </div>
             <h2 className="font-display text-2xl font-bold text-white">Our Vision</h2>
             <p className="mt-3 text-slate-300 leading-relaxed">{about.vision}</p>
-          </div>
+          </motion.div>
 
-          <div className="p-8 rounded-2xl bg-gradient-to-br from-violet-600/15 to-transparent border border-violet-500/30">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+            whileHover={{ y: -4 }}
+            className="p-8 rounded-2xl bg-gradient-to-br from-violet-600/15 to-transparent border border-violet-500/30 transition-transform"
+          >
             <div className="w-12 h-12 rounded-xl bg-violet-600/20 text-violet-400 flex items-center justify-center mb-4">
               <Target className="w-6 h-6" />
             </div>
             <h2 className="font-display text-2xl font-bold text-white">Our Mission</h2>
             <p className="mt-3 text-slate-300 leading-relaxed">{about.mission}</p>
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -67,15 +80,20 @@ export function AboutPage() {
           </div>
 
           <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {(about.values || []).map((val) => (
-              <div
+            {(about.values || []).map((val, idx) => (
+              <motion.div
                 key={val.title}
-                className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm"
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: idx * 0.08 }}
+                whileHover={{ y: -5 }}
+                className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-md transition-all"
               >
                 <HeartHandshake className="w-8 h-8 text-blue-600 mb-4" />
                 <h3 className="font-display text-lg font-bold">{val.title}</h3>
                 <p className="mt-2 text-sm text-slate-600 leading-relaxed">{val.description}</p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>

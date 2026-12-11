@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Info } from 'lucide-react';
 import { useSiteData } from '../../context/SiteDataContext';
 import { SeoHead } from '../../components/common/SeoHead';
@@ -74,15 +75,17 @@ export function PortfolioPage() {
               No projects found in this category yet.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filtered.map((project) => (
-                <PortfolioCard
-                  key={project.id}
-                  project={project}
-                  onOpenDemo={setActiveDemo}
-                />
-              ))}
-            </div>
+            <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <AnimatePresence mode="popLayout">
+                {filtered.map((project) => (
+                  <PortfolioCard
+                    key={project.id}
+                    project={project}
+                    onOpenDemo={setActiveDemo}
+                  />
+                ))}
+              </AnimatePresence>
+            </motion.div>
           )}
         </div>
       </section>

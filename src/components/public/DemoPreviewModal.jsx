@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { X, ShoppingBag, Check, Dumbbell, Building2, Utensils, GraduationCap, User, ArrowRight, Info } from 'lucide-react';
 
 export function DemoPreviewModal({ project, onClose }) {
@@ -7,6 +8,15 @@ export function DemoPreviewModal({ project, onClose }) {
   const [annualBilling, setAnnualBilling] = useState(true);
   const [menuFilter, setMenuFilter] = useState('All');
   const [bookedMsg, setBookedMsg] = useState('');
+
+  useEffect(() => {
+    if (!project) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [project, onClose]);
 
   if (!project) return null;
 
@@ -22,12 +32,22 @@ export function DemoPreviewModal({ project, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
-      <div
-        role="dialog"
-        aria-modal="true"
-        className="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-[#0B1224] border border-white/15 shadow-2xl overflow-hidden text-white"
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md"
       >
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          initial={{ opacity: 0, scale: 0.94, y: 18 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.94, y: 18 }}
+          transition={{ duration: 0.25, ease: 'easeOut' }}
+          className="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-[#0B1224] border border-white/15 shadow-2xl overflow-hidden text-white"
+        >
         {/* Top Browser Bar */}
         <div className="flex items-center justify-between gap-3 px-4 py-3 bg-[#080D1C] border-b border-white/10">
           <div className="flex items-center gap-2">
@@ -301,7 +321,8 @@ export function DemoPreviewModal({ project, onClose }) {
             ))}
           </div>
         </div>
-      </div>
-    </div>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
   );
 }
