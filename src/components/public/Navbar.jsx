@@ -1,0 +1,129 @@
+import React, { useState, useEffect } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Menu, X, ArrowRight, Sparkles } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { BrandLogo } from '../common/BrandLogo';
+import { useSiteData } from '../../context/SiteDataContext';
+
+export function Navbar() {
+  const { siteData } = useSiteData();
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const location = useLocation();
+
+  const branding = siteData.settings?.branding || {};
+  const navLinks = siteData.content?.navigation || [];
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  return (
+    <header
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? 'bg-[#080D1C]/88 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/30 py-3'
+          : 'bg-transparent py-5'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <Link to="/" aria-label="VarAm WebTech Home" className="focus:outline-none">
+          <BrandLogo
+            companyName={branding.companyName}
+            tagline={branding.tagline}
+            logoUrl={branding.logoUrl}
+            variant="dark"
+            size="md"
+          />
+        </Link>
+
+        {/* Desktop Nav */}
+        <nav className="hidden lg:flex items-center gap-1 bg-white/[0.04] border border-white/10 rounded-full px-2 py-1.5 backdrop-blur-md">
+          {navLinks.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              end={item.path === '/'}
+              className={({ isActive }) =>
+                `px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
+                  isActive
+                    ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white shadow-md shadow-blue-600/25'
+                    : 'text-slate-300 hover:text-white hover:bg-white/5'
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        {/* Desktop CTA */}
+        <div className="hidden lg:flex items-center gap-3">
+          <Link
+            to="/contact"
+            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-blue-600 via-violet-600 to-cyan-500 bg-[length:200%_200%] hover:bg-right transition-all duration-500 shadow-lg shadow-blue-600/30"
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>Get a Free Quote</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+          </Link>
+        </div>
+
+        {/* Mobile Toggle */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen((v) => !v)}
+          className="lg:hidden p-2.5 rounded-xl bg-white/5 border border-white/10 text-white hover:bg-white/10 transition"
+          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={mobileOpen}
+        >
+          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+      </div>
+
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="lg:hidden overflow-hidden bg-[#080D1C]/98 border-b border-white/10 backdrop-blur-2xl"
+          >
+            <div className="px-4 py-5 space-y-2">
+              {navLinks.map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end={item.path === '/'}
+                  className={({ isActive }) =>
+                    `block px-4 py-3 rounded-xl text-base font-medium transition ${
+                      isActive
+                        ? 'bg-blue-600/20 text-cyan-300 border border-blue-500/30'
+                        : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+              <Link
+                to="/contact"
+                className="mt-3 flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-blue-600 to-violet-600 shadow-lg"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>Get a Free Quote</span>
+              </Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
