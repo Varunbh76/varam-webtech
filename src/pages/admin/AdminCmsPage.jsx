@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Save, Plus, Trash2, Edit3, X } from 'lucide-react';
+import { Save, Plus, Trash2, Edit3, X, DatabaseZap } from 'lucide-react';
 import { useSiteData } from '../../context/SiteDataContext';
+import { DEFAULT_SITE_DATA } from '../../data/defaultSiteData';
 import { apiClient } from '../../services/apiClient';
 import { useToast } from '../../components/common/ToastProvider';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
@@ -52,10 +53,30 @@ export function AdminCmsPage() {
   // Service CRUD
   const handleSaveService = async (e) => {
     e.preventDefault();
+    const title = (serviceModal.title || '').trim();
+    const description = (serviceModal.description || '').trim();
+    if (title.length < 2) {
+      addToast('Service Title must be at least 2 characters.', 'error');
+      return;
+    }
+    if (description.length < 10) {
+      addToast('Service Description must be at least 10 characters.', 'error');
+      return;
+    }
+    const autoSlug =
+      (serviceModal.slug || '').trim() ||
+      title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
     setSaving(true);
     try {
       const payload = {
         ...serviceModal,
+        title,
+        slug: autoSlug,
+        tagline: (serviceModal.tagline || '').trim(),
+        description,
+        startingPrice: (serviceModal.startingPrice || '').trim(),
+        deliveryTimeline: (serviceModal.deliveryTimeline || '').trim(),
         features: Array.isArray(serviceModal.features)
           ? serviceModal.features
           : String(serviceModal.featuresText || '')
@@ -78,10 +99,33 @@ export function AdminCmsPage() {
   // Portfolio CRUD
   const handleSavePortfolio = async (e) => {
     e.preventDefault();
+    const projectName = (portfolioModal.projectName || '').trim();
+    const description = (portfolioModal.description || '').trim();
+    const imageUrl = (portfolioModal.imageUrl || '').trim();
+    if (projectName.length < 2) {
+      addToast('Project Name must be at least 2 characters.', 'error');
+      return;
+    }
+    if (description.length < 10) {
+      addToast('Project Description must be at least 10 characters.', 'error');
+      return;
+    }
+    if (imageUrl && !/^https?:\/\/.+/i.test(imageUrl)) {
+      addToast('Image URL must start with http:// or https://', 'error');
+      return;
+    }
+    const autoSlug =
+      (portfolioModal.slug || '').trim() ||
+      projectName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
     setSaving(true);
     try {
       const payload = {
         ...portfolioModal,
+        projectName,
+        slug: autoSlug,
+        description,
+        imageUrl,
         technologies: Array.isArray(portfolioModal.technologies)
           ? portfolioModal.technologies
           : String(portfolioModal.techText || '')
@@ -104,9 +148,20 @@ export function AdminCmsPage() {
   // Testimonial CRUD
   const handleSaveTestimonial = async (e) => {
     e.preventDefault();
+    if (!(testimonialModal.clientName || '').trim() || !(testimonialModal.quote || '').trim()) {
+      addToast('Client Name and Quote are required.', 'error');
+      return;
+    }
     setSaving(true);
     try {
-      await apiClient.upsertTestimonial(testimonialModal);
+      await apiClient.upsertTestimonial({
+        ...testimonialModal,
+        clientName: testimonialModal.clientName.trim(),
+        role: (testimonialModal.role || '').trim(),
+        company: (testimonialModal.company || '').trim(),
+        quote: testimonialModal.quote.trim(),
+        rating: Math.min(5, Math.max(1, Number(testimonialModal.rating) || 5)),
+      });
       await refreshSiteData();
       addToast('Testimonial saved!', 'success');
       setTestimonialModal(null);
@@ -120,14 +175,36 @@ export function AdminCmsPage() {
   // FAQ CRUD
   const handleSaveFaq = async (e) => {
     e.preventDefault();
+    if (!(faqModal.question || '').trim() || !(faqModal.answer || '').trim()) {
+      addToast('Both FAQ Question and Answer are required.', 'error');
+      return;
+    }
     setSaving(true);
     try {
-      await apiClient.upsertFaq(faqModal);
+      await apiClient.upsertFaq({
+        ...faqModal,
+        question: faqModal.question.trim(),
+        answer: faqModal.answer.trim(),
+        category: (faqModal.category || 'General').trim(),
+      });
       await refreshSiteData();
       addToast('FAQ saved!', 'success');
       setFaqModal(null);
     } catch (err) {
       addToast(err.message, 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSyncStandardData = async () => {
+    setSaving(true);
+    try {
+      await apiClient.syncDefaultBundle(DEFAULT_SITE_DATA);
+      await refreshSiteData();
+      addToast('Standard VarAm WebTech company data synced to database!', 'success');
+    } catch (err) {
+      addToast(err.message || 'Failed to sync standard data', 'error');
     } finally {
       setSaving(false);
     }
@@ -154,13 +231,24 @@ export function AdminCmsPage() {
 
   return (
     <div className="space-y-6 max-w-6xl">
-      <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
-          Website Content Management (CMS)
-        </h1>
-        <p className="text-sm text-slate-400 mt-1">
-          Edit public website copy, services, portfolio demos, packages, testimonials, FAQs, and navigation without code.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
+            Website Content Management (CMS)
+          </h1>
+          <p className="text-sm text-slate-400 mt-1">
+            Edit public website copy, services, portfolio demos, packages, testimonials, FAQs, and navigation without code.
+          </p>
+        </div>
+        <button
+          type="button"
+          disabled={saving}
+          onClick={handleSyncStandardData}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-semibold text-emerald-200 whitespace-nowrap shrink-0 disabled:opacity-50"
+        >
+          <DatabaseZap className="w-4 h-4" />
+          {saving ? 'Syncing...' : 'Publish Standard Company Data'}
+        </button>
       </div>
 
       {/* Tabs */}
@@ -387,6 +475,38 @@ export function AdminCmsPage() {
                 }
                 className="w-full px-3 py-2.5 rounded-xl bg-[#080D1C] border border-white/15 text-white"
               />
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-white/10 space-y-3">
+            <h3 className="font-display text-sm font-bold text-white">Core Values</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {(contentForm.about?.values || []).map((val, idx) => (
+                <div key={idx} className="p-3 rounded-xl bg-[#080D1C] border border-white/10 space-y-2">
+                  <input
+                    type="text"
+                    value={val.title}
+                    onChange={(e) => {
+                      const next = [...(contentForm.about?.values || [])];
+                      next[idx] = { ...next[idx], title: e.target.value };
+                      setContentForm({ ...contentForm, about: { ...contentForm.about, values: next } });
+                    }}
+                    placeholder="Value Title"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-[#0F172A] border border-white/10 text-white font-semibold"
+                  />
+                  <textarea
+                    rows={2}
+                    value={val.description}
+                    onChange={(e) => {
+                      const next = [...(contentForm.about?.values || [])];
+                      next[idx] = { ...next[idx], description: e.target.value };
+                      setContentForm({ ...contentForm, about: { ...contentForm.about, values: next } });
+                    }}
+                    placeholder="Value Description"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-[#0F172A] border border-white/10 text-white"
+                  />
+                </div>
+              ))}
             </div>
           </div>
 
@@ -776,6 +896,7 @@ export function AdminCmsPage() {
       {serviceModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
           <form
+            noValidate
             onSubmit={handleSaveService}
             className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0F172A] border border-white/15 p-6 space-y-4 text-xs"
           >
@@ -854,6 +975,7 @@ export function AdminCmsPage() {
       {portfolioModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
           <form
+            noValidate
             onSubmit={handleSavePortfolio}
             className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0F172A] border border-white/15 p-6 space-y-4 text-xs"
           >
@@ -903,8 +1025,8 @@ export function AdminCmsPage() {
               className="w-full px-3 py-2.5 rounded-xl bg-[#080D1C] border border-white/15 text-white"
             />
             <input
-              type="url"
-              placeholder="Preview Screenshot Image URL (optional)"
+              type="text"
+              placeholder="Preview Screenshot Image URL (optional, https://...)"
               value={portfolioModal.imageUrl || ''}
               onChange={(e) => setPortfolioModal({ ...portfolioModal, imageUrl: e.target.value })}
               className="w-full px-3 py-2.5 rounded-xl bg-[#080D1C] border border-white/15 text-white"
@@ -945,6 +1067,7 @@ export function AdminCmsPage() {
       {testimonialModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
           <form
+            noValidate
             onSubmit={handleSaveTestimonial}
             className="w-full max-w-md rounded-2xl bg-[#0F172A] border border-white/15 p-6 space-y-4 text-xs"
           >
@@ -981,6 +1104,18 @@ export function AdminCmsPage() {
               onChange={(e) => setTestimonialModal({ ...testimonialModal, quote: e.target.value })}
               className="w-full px-3 py-2.5 rounded-xl bg-[#080D1C] border border-white/15 text-white"
             />
+            <div className="flex items-center gap-3">
+              <label className="text-slate-400">Rating:</label>
+              <select
+                value={testimonialModal.rating || 5}
+                onChange={(e) => setTestimonialModal({ ...testimonialModal, rating: Number(e.target.value) })}
+                className="px-3 py-2 rounded-xl bg-[#080D1C] border border-white/15 text-white"
+              >
+                {[5, 4, 3, 2, 1].map((n) => (
+                  <option key={n} value={n}>{n} Stars</option>
+                ))}
+              </select>
+            </div>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setTestimonialModal(null)} className="px-4 py-2 rounded-xl border border-white/15">Cancel</button>
               <button type="submit" disabled={saving} className="px-5 py-2 rounded-xl bg-blue-600 text-white font-semibold">Save</button>
@@ -993,6 +1128,7 @@ export function AdminCmsPage() {
       {faqModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
           <form
+            noValidate
             onSubmit={handleSaveFaq}
             className="w-full max-w-md rounded-2xl bg-[#0F172A] border border-white/15 p-6 space-y-4 text-xs"
           >

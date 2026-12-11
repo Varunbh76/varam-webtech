@@ -39,6 +39,22 @@ export function AdminSettingsPage() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    if (!form.branding?.companyName?.trim()) {
+      addToast('Company Name is required.', 'error');
+      return;
+    }
+    if (form.contact?.email?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.contact.email.trim())) {
+      addToast('Enter a valid Contact Email Address.', 'error');
+      return;
+    }
+    if (form.contact?.phone?.trim() && !/^[0-9+\-\s()]{7,20}$/.test(form.contact.phone.trim())) {
+      addToast('Enter a valid Contact Phone Number.', 'error');
+      return;
+    }
+    if (form.notifications?.notifyAdminEmail?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.notifications.notifyAdminEmail.trim())) {
+      addToast('Enter a valid Admin Notification Email.', 'error');
+      return;
+    }
     setSaving(true);
     try {
       await apiClient.updateWebsiteSettings(form);
@@ -52,7 +68,7 @@ export function AdminSettingsPage() {
   };
 
   return (
-    <form onSubmit={handleSave} className="space-y-6 max-w-5xl">
+    <form noValidate onSubmit={handleSave} className="space-y-6 max-w-5xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
@@ -100,7 +116,7 @@ export function AdminSettingsPage() {
           <div>
             <label className="block text-slate-400 mb-1">Custom Logo Image URL (Optional)</label>
             <input
-              type="url"
+              type="text"
               placeholder="Leave blank to use built-in VAW monogram"
               value={form.branding?.logoUrl || ''}
               onChange={(e) => updateNested('branding', 'logoUrl', e.target.value)}
@@ -216,7 +232,7 @@ export function AdminSettingsPage() {
             <div key={net}>
               <label className="block text-slate-400 mb-1 capitalize">{net} URL</label>
               <input
-                type="url"
+                type="text"
                 value={form.contact?.socials?.[net] || ''}
                 onChange={(e) => updateSocial(net, e.target.value)}
                 className="w-full px-3 py-2.5 rounded-xl bg-[#080D1C] border border-white/15 text-white"

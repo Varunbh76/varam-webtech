@@ -134,9 +134,34 @@ export function AdminEnquiriesPage() {
 
   const handleSaveEdit = async (e) => {
     e.preventDefault();
+    if (!editForm.fullName?.trim() || editForm.fullName.trim().length < 2) {
+      addToast('Customer Name must be at least 2 characters.', 'error');
+      return;
+    }
+    if (!editForm.businessName?.trim()) {
+      addToast('Business Name is required.', 'error');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((editForm.email || '').trim())) {
+      addToast('Enter a valid Email Address.', 'error');
+      return;
+    }
+    if (!/^[0-9+\-\s()]{7,20}$/.test((editForm.mobile || '').trim())) {
+      addToast('Enter a valid Mobile Number.', 'error');
+      return;
+    }
     setSaving(true);
     try {
-      const res = await apiClient.updateEnquiry(editing.id, editForm);
+      const cleaned = {
+        ...editForm,
+        fullName: editForm.fullName.trim(),
+        businessName: editForm.businessName.trim(),
+        email: editForm.email.trim().toLowerCase(),
+        mobile: editForm.mobile.trim(),
+        assignedPerson: (editForm.assignedPerson || '').trim(),
+        internalNotes: (editForm.internalNotes || '').trim(),
+      };
+      const res = await apiClient.updateEnquiry(editing.id, cleaned);
       setEnquiries((prev) =>
         prev.map((item) => (item.id === editing.id ? res.data : item))
       );
@@ -504,6 +529,7 @@ export function AdminEnquiriesPage() {
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
           <form
+            noValidate
             onSubmit={handleSaveEdit}
             className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0F172A] border border-white/15 p-6 space-y-4"
           >
@@ -560,20 +586,47 @@ export function AdminEnquiriesPage() {
                 />
               </div>
               <div>
+                <label className="block text-slate-400 mb-1">Email *</label>
+                <input
+                  type="email"
+                  value={editForm.email}
+                  onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#080D1C] border border-white/15 text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-400 mb-1">Mobile *</label>
+                <input
+                  type="text"
+                  value={editForm.mobile}
+                  onChange={(e) => setEditForm({ ...editForm, mobile: e.target.value })}
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#080D1C] border border-white/15 text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-400 mb-1">Business Type</label>
+                <input
+                  type="text"
+                  value={editForm.businessType}
+                  onChange={(e) => setEditForm({ ...editForm, businessType: e.target.value })}
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#080D1C] border border-white/15 text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-400 mb-1">Website Type</label>
+                <input
+                  type="text"
+                  value={editForm.websiteType}
+                  onChange={(e) => setEditForm({ ...editForm, websiteType: e.target.value })}
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#080D1C] border border-white/15 text-white"
+                />
+              </div>
+              <div className="sm:col-span-2">
                 <label className="block text-slate-400 mb-1">Budget</label>
                 <input
                   type="text"
                   value={editForm.budget}
                   onChange={(e) => setEditForm({ ...editForm, budget: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#080D1C] border border-white/15 text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-slate-400 mb-1">Mobile</label>
-                <input
-                  type="text"
-                  value={editForm.mobile}
-                  onChange={(e) => setEditForm({ ...editForm, mobile: e.target.value })}
                   className="w-full px-3 py-2.5 rounded-xl bg-[#080D1C] border border-white/15 text-white"
                 />
               </div>

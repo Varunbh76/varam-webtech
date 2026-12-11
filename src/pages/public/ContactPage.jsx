@@ -138,6 +138,10 @@ export function ContactPage() {
 
     setSubmitting(true);
     try {
+      const rawRef = values.referenceUrl.trim();
+      const normalizedRef =
+        rawRef && !/^https?:\/\//i.test(rawRef) ? `https://${rawRef}` : rawRef;
+
       const payload = {
         fullName: values.fullName.trim(),
         businessName: values.businessName.trim(),
@@ -149,7 +153,7 @@ export function ContactPage() {
         budget: values.budget,
         preferredContact: values.preferredContact,
         projectDescription: values.projectDescription.trim(),
-        referenceUrl: values.referenceUrl.trim(),
+        referenceUrl: normalizedRef,
         additionalRequirements: values.additionalRequirements.trim(),
       };
 
@@ -291,7 +295,7 @@ export function ContactPage() {
                       className="w-full px-4 py-3 rounded-xl bg-[#080D1C] border border-white/15 focus:border-blue-500 focus:outline-none text-sm text-white"
                       {...register('fullName', {
                         required: 'Full Name is required',
-                        minLength: { value: 2, message: 'Enter at least 2 characters' },
+                        validate: (v) => v.trim().length >= 2 || 'Enter at least 2 characters',
                       })}
                     />
                     {errors.fullName && (
@@ -309,6 +313,7 @@ export function ContactPage() {
                       className="w-full px-4 py-3 rounded-xl bg-[#080D1C] border border-white/15 focus:border-blue-500 focus:outline-none text-sm text-white"
                       {...register('businessName', {
                         required: 'Business / Company Name is required',
+                        validate: (v) => v.trim().length >= 2 || 'Enter a valid business name',
                       })}
                     />
                     {errors.businessName && (
@@ -470,7 +475,7 @@ export function ContactPage() {
                     className="w-full px-4 py-3 rounded-xl bg-[#080D1C] border border-white/15 focus:border-blue-500 focus:outline-none text-sm text-white"
                     {...register('projectDescription', {
                       required: 'Please describe your project requirements',
-                      minLength: { value: 15, message: 'Please provide at least 15 characters' },
+                      validate: (v) => v.trim().length >= 15 || 'Please provide at least 15 characters',
                     })}
                   />
                   {errors.projectDescription && (
@@ -484,13 +489,17 @@ export function ContactPage() {
                       Reference Website URL (Optional)
                     </label>
                     <input
-                      type="url"
+                      type="text"
                       placeholder="https://example.com"
                       className="w-full px-4 py-3 rounded-xl bg-[#080D1C] border border-white/15 focus:border-blue-500 focus:outline-none text-sm text-white"
                       {...register('referenceUrl', {
-                        pattern: {
-                          value: /^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/[\w\-./?%&=]*)?$/i,
-                          message: 'Enter a valid URL (e.g. https://example.com)',
+                        validate: (v) => {
+                          const t = (v || '').trim();
+                          if (!t) return true;
+                          return (
+                            /^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/[\w\-./?%&=]*)?$/i.test(t) ||
+                            'Enter a valid URL (e.g. https://example.com)'
+                          );
                         },
                       })}
                     />

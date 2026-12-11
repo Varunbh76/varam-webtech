@@ -93,6 +93,7 @@ export const apiClient = {
 
   updateWebsiteContent: (content) => callBackend('updateWebsiteContent', { content }, { requiresAuth: true }),
   updateWebsiteSettings: (settings) => callBackend('updateWebsiteSettings', { settings }, { requiresAuth: true }),
+  syncDefaultBundle: (bundle) => callBackend('syncDefaultBundle', { bundle }, { requiresAuth: true }),
 
   // Admin Profile
   getAdminProfile: () => callBackend('getAdminProfile', {}, { requiresAuth: true }),

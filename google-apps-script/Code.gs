@@ -147,6 +147,8 @@ function doPost(e) {
         return jsonResponse({ ok: true, data: saveWebsiteContent(body.content || {}, adminUser) });
       case 'updateWebsiteSettings':
         return jsonResponse({ ok: true, data: saveWebsiteSettings(body.settings || {}, adminUser) });
+      case 'syncDefaultBundle':
+        return jsonResponse({ ok: true, data: syncDefaultBundle(body.bundle || {}, adminUser) });
       case 'getAdminProfile':
         return jsonResponse({ ok: true, data: getOrCreateAdminProfile(adminUser) });
       case 'updateAdminProfile':
@@ -305,6 +307,17 @@ function handleCreateEnquiry(payload) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new Error('Validation failed: Invalid email format.');
   }
+  const mobile = String(payload.mobile).trim();
+  if (!/^[0-9+\-\s()]{7,20}$/.test(mobile)) {
+    throw new Error('Validation failed: Invalid mobile number format.');
+  }
+  if (String(payload.projectDescription).trim().length < 15) {
+    throw new Error('Validation failed: Project description must be at least 15 characters.');
+  }
+  const refUrl = String(payload.referenceUrl || '').trim();
+  if (refUrl && !/^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/[\w\-./?%&=]*)?$/i.test(refUrl)) {
+    throw new Error('Validation failed: Invalid Reference Website URL.');
+  }
 
   // Rate limit + duplicate check using CacheService (5 minute window)
   const cache = CacheService.getScriptCache();
@@ -452,6 +465,8 @@ function saveWebsiteContent(contentObj, adminUser) {
   const sheet = getSheet(TABS.WEBSITE_CONTENT);
   sheet.clearContents();
   sheet.appendRow(HEADERS[TABS.WEBSITE_CONTENT]);
+  sheet.getRange(1, 1, 1, HEADERS[TABS.WEBSITE_CONTENT].length).setFontWeight('bold');
+  sheet.setFrozenRows(1);
   Object.keys(contentObj).forEach((sectionKey) => {
     appendObject(TABS.WEBSITE_CONTENT, {
       sectionKey: sectionKey,
@@ -468,6 +483,8 @@ function saveWebsiteSettings(settingsObj, adminUser) {
   const sheet = getSheet(TABS.WEBSITE_SETTINGS);
   sheet.clearContents();
   sheet.appendRow(HEADERS[TABS.WEBSITE_SETTINGS]);
+  sheet.getRange(1, 1, 1, HEADERS[TABS.WEBSITE_SETTINGS].length).setFontWeight('bold');
+  sheet.setFrozenRows(1);
   Object.keys(settingsObj).forEach((settingKey) => {
     appendObject(TABS.WEBSITE_SETTINGS, {
       settingKey: settingKey,
@@ -478,6 +495,27 @@ function saveWebsiteSettings(settingsObj, adminUser) {
   });
   logActivity(adminUser.email, 'UPDATE_WEBSITE_SETTINGS', 'WebsiteSettings', 'all', 'Updated website settings');
   return settingsObj;
+}
+
+function replaceTabRows(tabName, items) {
+  const sheet = getSheet(tabName);
+  sheet.clearContents();
+  sheet.appendRow(HEADERS[tabName]);
+  sheet.getRange(1, 1, 1, HEADERS[tabName].length).setFontWeight('bold');
+  sheet.setFrozenRows(1);
+  (items || []).forEach((item) => appendObject(tabName, item));
+}
+
+function syncDefaultBundle(bundle, adminUser) {
+  if (bundle.settings) saveWebsiteSettings(bundle.settings, adminUser);
+  if (bundle.content) saveWebsiteContent(bundle.content, adminUser);
+  if (Array.isArray(bundle.services)) replaceTabRows(TABS.SERVICES, bundle.services);
+  if (Array.isArray(bundle.portfolio)) replaceTabRows(TABS.PORTFOLIO, bundle.portfolio);
+  if (Array.isArray(bundle.testimonials)) replaceTabRows(TABS.TESTIMONIALS, bundle.testimonials);
+  if (Array.isArray(bundle.faqs)) replaceTabRows(TABS.FAQS, bundle.faqs);
+  getOrCreateAdminProfile(adminUser);
+  logActivity(adminUser.email, 'SYNC_STANDARD_DATA', 'AllTabs', 'standard-company', 'Synced standard VarAm WebTech data to Google Sheets');
+  return buildPublicBundle();
 }
 
 function readSettingsObject() {
@@ -587,6 +625,7 @@ function updateAdminProfile(adminUser, profile) {
       headers.forEach((h, c) => {
         var v = profile[h] !== undefined ? profile[h] : values[r][c];
         if (h === 'uid') v = adminUser.uid;
+        if (h === 'email') v = adminUser.email;
         if (h === 'updatedAt') v = new Date().toISOString();
         sheet.getRange(r + 1, c + 1).setValue(sanitizeValue(v));
         updated[h] = v;
@@ -595,9 +634,19 @@ function updateAdminProfile(adminUser, profile) {
       return updated;
     }
   }
-  const created = Object.assign(getOrCreateAdminProfile(adminUser), profile, {
+  const created = {
     uid: adminUser.uid,
+    email: adminUser.email,
+    name: sanitizeValue(profile.name || 'VarAm Administrator'),
+    designation: sanitizeValue(profile.designation || 'Administrator'),
+    mobile: sanitizeValue(profile.mobile || ''),
+    photoUrl: sanitizeValue(profile.photoUrl || ''),
+    role: 'admin',
+    isActive: true,
+    lastLoginAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
-  });
+  };
+  appendObject(TABS.ADMIN_USERS, created);
+  logActivity(adminUser.email, 'UPDATE_ADMIN_PROFILE', 'AdminUsers', adminUser.email, 'Created/updated admin profile');
   return created;
 }

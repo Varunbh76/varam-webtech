@@ -277,6 +277,21 @@ const server = http.createServer(async (req, res) => {
             return sendJson(res, 400, { ok: false, error: `Missing required field: ${f}` });
           }
         }
+        const emailClean = sanitize(p.email).toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailClean)) {
+          return sendJson(res, 400, { ok: false, error: 'Validation failed: Invalid email format.' });
+        }
+        const mobileClean = sanitize(p.mobile);
+        if (!/^[0-9+\-\s()]{7,20}$/.test(mobileClean)) {
+          return sendJson(res, 400, { ok: false, error: 'Validation failed: Invalid mobile number format.' });
+        }
+        if (sanitize(p.projectDescription).length < 15) {
+          return sendJson(res, 400, { ok: false, error: 'Validation failed: Project description must be at least 15 characters.' });
+        }
+        const refUrlClean = sanitize(p.referenceUrl || '');
+        if (refUrlClean && !/^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/[\w\-./?%&=]*)?$/i.test(refUrlClean)) {
+          return sendJson(res, 400, { ok: false, error: 'Validation failed: Invalid Reference Website URL.' });
+        }
         const now = new Date();
         const ymd = now.toISOString().slice(0, 10).replace(/-/g, '');
         const enquiryId = `VW-${ymd}-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -409,6 +424,29 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { ok: true, data: store.settings });
       }
 
+      if (action === 'syncDefaultBundle') {
+        const b = body.bundle || {};
+        if (b.settings) store.settings = b.settings;
+        if (b.content) store.content = b.content;
+        if (Array.isArray(b.services)) store.services = b.services;
+        if (Array.isArray(b.portfolio)) store.portfolio = b.portfolio;
+        if (Array.isArray(b.testimonials)) store.testimonials = b.testimonials;
+        if (Array.isArray(b.faqs)) store.faqs = b.faqs;
+        addLog(store, admin.email, 'SYNC_STANDARD_DATA', 'AllTabs', 'standard-company', 'Synced standard company data');
+        writeStore(store);
+        return sendJson(res, 200, {
+          ok: true,
+          data: {
+            settings: store.settings,
+            content: store.content,
+            services: store.services,
+            portfolio: store.portfolio,
+            testimonials: store.testimonials,
+            faqs: store.faqs,
+          },
+        });
+      }
+
       if (action === 'getAdminProfile') {
         const { passwordHash, ...safeProfile } = admin;
         return sendJson(res, 200, { ok: true, data: safeProfile });
@@ -417,7 +455,7 @@ const server = http.createServer(async (req, res) => {
       if (action === 'updateAdminProfile') {
         const idx = store.adminUsers.findIndex((u) => u.uid === admin.uid);
         if (idx !== -1) {
-          const { passwordHash, uid, role, ...allowed } = body.profile || {};
+          const { passwordHash, uid, role, email: _ignoreEmail, ...allowed } = body.profile || {};
           store.adminUsers[idx] = {
             ...store.adminUsers[idx],
             ...allowed,

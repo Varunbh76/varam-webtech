@@ -43,7 +43,7 @@ export function HomePage() {
       <SeoHead pageKey="home" canonicalPath="/" />
 
       {/* 1. HERO SECTION (Dark Navy + Interactive Canvas Particle Network) */}
-      <section className="relative overflow-hidden bg-[#080D1C] pt-32 pb-20 lg:pt-40 lg:pb-28 grid-mesh-dark">
+      <section className="relative overflow-hidden bg-navy-900 pt-32 pb-20 lg:pt-40 lg:pb-28 grid-mesh-dark">
         <AnimatedTechBackdrop />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -154,7 +154,7 @@ export function HomePage() {
       </section>
 
       {/* 3. WHY CHOOSE VARAM WEBTECH (Light Surface Strategic Contrast) */}
-      <section className="bg-[#F5F7FF] text-[#080D1C] py-20 lg:py-24">
+      <section className="bg-surface text-navy-900 py-20 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <span className="text-xs font-bold uppercase tracking-widest text-blue-600">
@@ -193,7 +193,7 @@ export function HomePage() {
       </section>
 
       {/* 4. SERVICES SHOWCASE (Dark Navy) */}
-      <section className="bg-[#080D1C] py-20 lg:py-24 relative overflow-hidden">
+      <section className="bg-navy-900 py-20 lg:py-24 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-2xl">
@@ -311,7 +311,7 @@ export function HomePage() {
       </section>
 
       {/* 6. 9-STEP DEVELOPMENT PROCESS (Light Surface) */}
-      <section className="bg-[#F5F7FF] text-[#080D1C] py-20 lg:py-24">
+      <section className="bg-surface text-navy-900 py-20 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-2xl">
@@ -364,7 +364,7 @@ export function HomePage() {
 
       {/* 7. PACKAGES / PRICING */}
       {packages.length > 0 && (
-        <section className="bg-[#080D1C] py-20 lg:py-24">
+        <section className="bg-navy-900 py-20 lg:py-24">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto">
               <span className="text-xs font-bold uppercase tracking-widest text-cyan-400">
@@ -473,7 +473,7 @@ export function HomePage() {
       </section>
 
       {/* 9. FREQUENTLY ASKED QUESTIONS (Light Surface) */}
-      <section className="bg-[#F5F7FF] text-[#080D1C] py-20 lg:py-24">
+      <section className="bg-surface text-navy-900 py-20 lg:py-24">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <span className="text-xs font-bold uppercase tracking-widest text-blue-600">
@@ -528,7 +528,7 @@ export function HomePage() {
       </section>
 
       {/* 10. FINAL ENQUIRY CTA */}
-      <section className="relative overflow-hidden bg-[#080D1C] py-20">
+      <section className="relative overflow-hidden bg-navy-900 py-20">
         <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 via-violet-600/20 to-cyan-500/20 pointer-events-none" />
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight">

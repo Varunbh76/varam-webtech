@@ -38,9 +38,27 @@ export function AdminProfilePage() {
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
+    if (!profile.name?.trim() || profile.name.trim().length < 2) {
+      addToast('Full Name must be at least 2 characters.', 'error');
+      return;
+    }
+    if (profile.mobile?.trim() && !/^[0-9+\-\s()]{7,20}$/.test(profile.mobile.trim())) {
+      addToast('Enter a valid Mobile Number.', 'error');
+      return;
+    }
+    if (profile.photoUrl?.trim() && !/^https?:\/\/.+/i.test(profile.photoUrl.trim())) {
+      addToast('Profile Photo URL must start with http:// or https://', 'error');
+      return;
+    }
     setSavingProfile(true);
     try {
-      await apiClient.updateAdminProfile(profile);
+      await apiClient.updateAdminProfile({
+        ...profile,
+        name: profile.name.trim(),
+        mobile: (profile.mobile || '').trim(),
+        designation: (profile.designation || '').trim(),
+        photoUrl: (profile.photoUrl || '').trim(),
+      });
       addToast('Administrator profile updated!', 'success');
     } catch (err) {
       addToast(err.message || 'Failed to update profile', 'error');
@@ -51,6 +69,10 @@ export function AdminProfilePage() {
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
+    if (!passwords.currentPassword) {
+      addToast('Please enter your current password.', 'error');
+      return;
+    }
     if (passwords.newPassword.length < 8) {
       addToast('New password must be at least 8 characters.', 'error');
       return;
@@ -84,6 +106,7 @@ export function AdminProfilePage() {
 
       {/* Profile Form */}
       <form
+        noValidate
         onSubmit={handleSaveProfile}
         className="p-6 rounded-2xl bg-[#0F172A] border border-white/10 space-y-5 text-xs"
       >
@@ -119,13 +142,12 @@ export function AdminProfilePage() {
             />
           </div>
           <div>
-            <label className="block text-slate-400 mb-1">Email Address</label>
+            <label className="block text-slate-400 mb-1">Email Address (Auth Account)</label>
             <input
               type="email"
-              required
+              disabled
               value={profile.email}
-              onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-              className="w-full px-3 py-2.5 rounded-xl bg-[#080D1C] border border-white/15 text-white"
+              className="w-full px-3 py-2.5 rounded-xl bg-[#080D1C]/60 border border-white/10 text-slate-400 cursor-not-allowed"
             />
           </div>
           <div>
@@ -149,7 +171,7 @@ export function AdminProfilePage() {
           <div className="sm:col-span-2">
             <label className="block text-slate-400 mb-1">Profile Photo URL</label>
             <input
-              type="url"
+              type="text"
               placeholder="https://..."
               value={profile.photoUrl}
               onChange={(e) => setProfile({ ...profile, photoUrl: e.target.value })}
@@ -170,6 +192,7 @@ export function AdminProfilePage() {
 
       {/* Secure Password Change */}
       <form
+        noValidate
         onSubmit={handleChangePassword}
         className="p-6 rounded-2xl bg-[#0F172A] border border-white/10 space-y-4 text-xs"
       >
