@@ -41,6 +41,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://varamwebtech.pages.dev/services/additional-services</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://varamwebtech.pages.dev/portfolio</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
