@@ -82,11 +82,21 @@ export function HeroVisual() {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Ambient Animated Glow */}
+      {/* Ambient Animated Glow + Rotating Cyber Orbital Rings */}
       <motion.div
         animate={{ opacity: [0.45, 0.85, 0.45], scale: [0.98, 1.03, 0.98] }}
         transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
         className="absolute -inset-6 bg-gradient-to-tr from-blue-600/30 via-violet-600/25 to-cyan-500/25 rounded-3xl blur-3xl pointer-events-none"
+      />
+      <motion.div
+        animate={{ rotate: 360 }}
+        transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
+        className="hidden sm:block absolute -inset-4 rounded-full border border-dashed border-cyan-400/20 pointer-events-none"
+      />
+      <motion.div
+        animate={{ rotate: -360 }}
+        transition={{ duration: 36, repeat: Infinity, ease: 'linear' }}
+        className="hidden sm:block absolute -inset-9 rounded-full border border-violet-500/15 pointer-events-none"
       />
 
       {/* Main 3D-tilted Glass Browser Frame */}
@@ -104,12 +114,25 @@ export function HeroVisual() {
             <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
           </div>
-          <div className="px-3 py-1 rounded-md bg-black/30 border border-white/10 text-[11px] font-mono text-slate-300 truncate max-w-[200px]">
-            https://{activeTab.url}
+          <div className="px-3 py-1 rounded-md bg-black/30 border border-white/10 text-[11px] font-mono text-slate-300 truncate max-w-[200px] flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping shrink-0" />
+            <span className="truncate">https://{activeTab.url}</span>
           </div>
-          <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-            {activeTab.badge}
-          </span>
+          <div className="flex items-center gap-2">
+            <div className="hidden sm:flex items-end gap-0.5 h-3" aria-hidden="true">
+              {[0.5, 1, 0.7, 0.9].map((h, i) => (
+                <motion.span
+                  key={i}
+                  animate={{ scaleY: [0.4, h, 0.35, 1] }}
+                  transition={{ duration: 1.2 + i * 0.2, repeat: Infinity, ease: 'easeInOut' }}
+                  className="w-0.5 h-3 bg-cyan-400 origin-bottom rounded-full"
+                />
+              ))}
+            </div>
+            <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              {activeTab.badge}
+            </span>
+          </div>
         </div>
 
         {/* Interactive Switcher Pills with layoutId slide */}

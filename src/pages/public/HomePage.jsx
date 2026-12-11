@@ -46,6 +46,18 @@ export function HomePage() {
       <section className="relative overflow-hidden bg-navy-900 pt-32 pb-20 lg:pt-40 lg:pb-28 grid-mesh-dark">
         <AnimatedTechBackdrop />
 
+        {/* Subtle Floating 3D-Inspired Geometric Shapes */}
+        <motion.div
+          animate={{ y: [0, -18, 0], rotate: [0, 12, 0] }}
+          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+          className="hidden lg:block absolute top-28 left-[46%] w-12 h-12 rounded-2xl border border-cyan-400/25 bg-cyan-400/5 backdrop-blur-sm pointer-events-none"
+        />
+        <motion.div
+          animate={{ y: [0, 16, 0], rotate: [45, 25, 45] }}
+          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+          className="hidden lg:block absolute bottom-20 left-[42%] w-8 h-8 rounded-lg border border-violet-400/30 bg-violet-500/10 pointer-events-none"
+        />
+
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -70,6 +82,12 @@ export function HomePage() {
               className="font-display text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight text-white leading-[1.08]"
             >
               {hero.headline}
+              <motion.span
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ delay: 0.55, duration: 0.7, ease: 'easeOut' }}
+                className="block h-1 w-32 mt-4 rounded-full origin-left bg-gradient-to-r from-blue-500 via-violet-500 to-cyan-400"
+              />
             </motion.h1>
 
             <motion.p
@@ -87,10 +105,10 @@ export function HomePage() {
               transition={{ delay: 0.36, duration: 0.5 }}
               className="flex flex-wrap gap-3 pt-2"
             >
-              <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
                 <Link
                   to="/contact"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm sm:text-base text-white bg-gradient-to-r from-blue-600 via-violet-600 to-cyan-500 bg-[length:200%_200%] hover:bg-right transition-all duration-500 shadow-xl shadow-blue-600/30"
+                  className="cta-shimmer inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm sm:text-base text-white bg-gradient-to-r from-blue-600 via-violet-600 to-cyan-500 bg-[length:200%_200%] hover:bg-right transition-all duration-500 shadow-xl shadow-blue-600/30"
                 >
                   <span>{hero.primaryCtaLabel || 'Get a Free Quote'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -174,14 +192,18 @@ export function HomePage() {
                 key={item.id || item.title}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{ delay: idx * 0.08 }}
-                whileHover={{ y: -4 }}
-                className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-lg shadow-slate-200/50 hover:border-blue-500/40 transition-all"
+                whileHover={{ y: -6, scale: 1.02 }}
+                className="group p-6 rounded-2xl bg-white border border-slate-200/80 shadow-lg shadow-slate-200/50 hover:border-blue-500/40 hover:shadow-xl transition-all"
               >
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20">
+                <motion.div
+                  whileHover={{ rotate: [0, -8, 8, 0], scale: 1.1 }}
+                  transition={{ duration: 0.4 }}
+                  className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20"
+                >
                   <IconResolver name={item.icon} className="w-6 h-6" />
-                </div>
+                </motion.div>
                 <h3 className="font-display text-lg font-bold mt-5 text-[#080D1C]">
                   {item.title}
                 </h3>
@@ -222,10 +244,10 @@ export function HomePage() {
                 key={srv.id}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{ delay: idx * 0.07, duration: 0.45 }}
-                whileHover={{ y: -6, borderColor: 'rgba(59, 130, 246, 0.55)' }}
-                className="group p-6 rounded-2xl bg-[#0F172A]/85 border border-white/10 transition-colors flex flex-col justify-between shadow-lg hover:shadow-blue-950/50"
+                whileHover={{ y: -8, borderColor: 'rgba(59, 130, 246, 0.55)' }}
+                className="group p-6 rounded-2xl bg-[#0F172A]/85 border border-white/10 transition-all flex flex-col justify-between shadow-lg hover:shadow-2xl hover:shadow-blue-950/60"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
@@ -379,13 +401,18 @@ export function HomePage() {
             </div>
 
             <div className="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {packages.map((pkg) => (
-                <div
+              {packages.map((pkg, idx) => (
+                <motion.div
                   key={pkg.id}
+                  initial={{ opacity: 0, y: 22 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.05 }}
+                  transition={{ delay: idx * 0.08 }}
+                  whileHover={{ y: -8 }}
                   className={`p-7 rounded-2xl flex flex-col justify-between transition-all ${
                     pkg.highlighted
                       ? 'bg-gradient-to-b from-blue-600/20 via-[#0F172A] to-[#0F172A] border-2 border-blue-500/60 shadow-2xl shadow-blue-900/30'
-                      : 'bg-[#0F172A]/80 border border-white/10'
+                      : 'bg-[#0F172A]/80 border border-white/10 hover:border-white/25'
                   }`}
                 >
                   <div>
@@ -412,14 +439,14 @@ export function HomePage() {
                     to={`/contact?service=${encodeURIComponent(pkg.name)}`}
                     className={`mt-8 w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm transition ${
                       pkg.highlighted
-                        ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white shadow-lg shadow-blue-600/30'
+                        ? 'cta-shimmer bg-gradient-to-r from-blue-600 to-violet-600 text-white shadow-lg shadow-blue-600/30'
                         : 'bg-white/5 hover:bg-white/10 text-white border border-white/15'
                     }`}
                   >
                     Request Quote
                     <ArrowRight className="w-4 h-4" />
                   </Link>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
