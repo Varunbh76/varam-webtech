@@ -17,8 +17,12 @@ export function ToastProvider({ children }) {
 
   const dismiss = (id) => setToasts((prev) => prev.filter((t) => t.id !== id));
 
+  const success = useCallback((msg, duration) => addToast(msg, 'success', duration), [addToast]);
+  const error = useCallback((msg, duration) => addToast(msg, 'error', duration), [addToast]);
+  const info = useCallback((msg, duration) => addToast(msg, 'info', duration), [addToast]);
+
   return (
-    <ToastContext.Provider value={{ addToast }}>
+    <ToastContext.Provider value={{ addToast, success, error, info }}>
       {children}
       <div className="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0">
         <AnimatePresence>
@@ -28,12 +32,12 @@ export function ToastProvider({ children }) {
               initial={{ opacity: 0, y: 18, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.96 }}
-              className={`pointer-events-auto flex items-start gap-3 p-4 rounded-xl shadow-2xl border backdrop-blur-xl ${
+              className={`pointer-events-auto flex items-start gap-3 p-4 rounded-xl shadow-2xl border ${
                 t.type === 'error'
-                  ? 'bg-red-950/90 border-red-500/40 text-red-100'
+                  ? 'bg-[#7F1D1D] border-red-400/50 text-white'
                   : t.type === 'info'
-                  ? 'bg-slate-900/95 border-cyan-500/40 text-slate-100'
-                  : 'bg-slate-900/95 border-emerald-500/40 text-emerald-50'
+                  ? 'bg-[#0F172A] border-cyan-400/50 text-white'
+                  : 'bg-[#0F172A] border-emerald-400/50 text-white'
               }`}
             >
               {t.type === 'error' ? (

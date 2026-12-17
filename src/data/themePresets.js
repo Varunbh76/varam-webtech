@@ -1,12 +1,12 @@
 export const THEME_PRESETS = [
   {
     id: 'varam-signature',
-    name: 'VarAm Signature Navy',
-    navy: '#080D1C',
-    primary: '#2563EB',
+    name: 'Popular Electric Indigo & Cyan',
+    navy: '#070B19',
+    primary: '#4F46E5',
     secondary: '#7C3AED',
     accent: '#06B6D4',
-    surface: '#F5F7FF',
+    surface: '#F8FAFC',
   },
   {
     id: 'cyber-emerald',

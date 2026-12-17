@@ -107,22 +107,33 @@ export function HomePage() {
             >
               <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
                 <Link
-                  to="/contact"
+                  to="/client/register"
                   className="cta-shimmer inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm sm:text-base text-white bg-brand-gradient transition-all duration-500 shadow-xl"
                 >
-                  <span>{hero.primaryCtaLabel || 'Get a Free Quote'}</span>
+                  <span>{hero.primaryCtaLabel || 'Start Building Your Website'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </motion.div>
               <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
                 <Link
-                  to="/services"
+                  to="/templates"
                   className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm sm:text-base text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 transition"
                 >
-                  <span>{hero.secondaryCtaLabel || 'Explore Our Services'}</span>
+                  <span>{hero.secondaryCtaLabel || 'Explore 12 Templates'}</span>
                 </Link>
               </motion.div>
             </motion.div>
+
+            <div className="text-xs text-slate-400 pt-1">
+              Already built with us?{' '}
+              <Link to="/client/login" className="text-cyan-300 font-semibold hover:underline">
+                Website Owner Login →
+              </Link>
+              {' '}· Need bespoke development?{' '}
+              <Link to="/contact" className="text-slate-300 hover:text-white underline">
+                Request Custom Quote
+              </Link>
+            </div>
 
             <motion.div
               initial={{ opacity: 0 }}
@@ -390,13 +401,13 @@ export function HomePage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto">
               <span className="text-xs font-bold uppercase tracking-widest text-cyan-400">
-                Flexible Investment
+                Lifetime Builder Plans
               </span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mt-2">
-                Transparent Website Packages
+                Choose Your Website Builder Package
               </h2>
               <p className="mt-3 text-slate-400">
-                Every build is tailored to your scope. Use these packages as starting benchmarks.
+                Pick a package for self-serve instant setup across 12 domains, or contact us for custom enterprise workflows.
               </p>
             </div>
 
@@ -436,14 +447,14 @@ export function HomePage() {
                   </div>
 
                   <Link
-                    to={`/contact?service=${encodeURIComponent(pkg.name)}`}
+                    to={`/client/register?packageId=${encodeURIComponent(pkg.id)}`}
                     className={`mt-8 w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm transition ${
                       pkg.highlighted
                         ? 'cta-shimmer bg-brand-gradient text-white shadow-lg'
                         : 'bg-white/5 hover:bg-white/10 text-white border border-white/15'
                     }`}
                   >
-                    Request Quote
+                    Start With This Package
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                 </motion.div>
@@ -566,17 +577,23 @@ export function HomePage() {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link
-              to="/contact"
+              to="/client/register"
               className="cta-shimmer inline-flex items-center gap-2 px-7 py-4 rounded-xl font-semibold text-white bg-brand-gradient shadow-xl hover:scale-[1.02] transition-transform"
             >
-              Get Your Free Quote
+              Create Your Website
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              to="/portfolio"
+              to="/templates"
               className="inline-flex items-center gap-2 px-7 py-4 rounded-xl font-semibold text-white bg-white/5 hover:bg-white/10 border border-white/15 transition"
             >
-              Explore Concept Demos
+              Browse 12 Industry Templates
+            </Link>
+            <Link
+              to="/client/login"
+              className="inline-flex items-center gap-2 px-7 py-4 rounded-xl font-semibold text-cyan-300 bg-white/5 hover:bg-white/10 border border-cyan-500/30 transition"
+            >
+              Website Owner Login
             </Link>
           </div>
         </div>

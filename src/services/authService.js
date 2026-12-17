@@ -2,6 +2,7 @@ import { initializeApp, getApps } from 'firebase/app';
 import {
   getAuth,
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   signOut as firebaseSignOut,
   onAuthStateChanged,
   updatePassword as firebaseUpdatePassword,
@@ -103,6 +104,51 @@ export async function loginAdmin(email, password) {
   throw new Error(
     'Authentication provider is not configured. Please set Firebase or Supabase environment variables (or run with VITE_BACKEND_MODE=local_api).'
   );
+}
+
+export async function registerClientAuthAccount(payload) {
+  const info = getAuthModeInfo();
+  const { email, password } = payload;
+
+  if (info.provider === 'local_api') {
+    const res = await fetch('/api/local/auth/register-client', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || 'Registration failed');
+    }
+    sessionStorage.setItem(LOCAL_TOKEN_KEY, data.token);
+    return { token: data.token, user: data.user, customer: data.customer, needsBackendProvision: false };
+  }
+
+  if (info.provider === 'firebase') {
+    const cred = await createUserWithEmailAndPassword(firebaseAuth, email, password);
+    const token = await cred.user.getIdToken();
+    return {
+      token,
+      user: {
+        uid: cred.user.uid,
+        email: cred.user.email,
+        displayName: payload.ownerName || '',
+      },
+      needsBackendProvision: true,
+    };
+  }
+
+  if (info.provider === 'supabase') {
+    const { data, error } = await supabaseClient.auth.signUp({ email, password });
+    if (error) throw new Error(error.message);
+    return {
+      token: data.session?.access_token,
+      user: { uid: data.user.id, email: data.user.email },
+      needsBackendProvision: true,
+    };
+  }
+
+  throw new Error('Authentication provider is not configured.');
 }
 
 export async function getActiveToken() {

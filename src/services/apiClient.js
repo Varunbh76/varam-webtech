@@ -11,20 +11,18 @@ function isAppsScriptConfigured() {
   );
 }
 
-async function callBackend(action, payload = {}, { requiresAuth = false, method = 'POST' } = {}) {
+async function callBackend(action, payload = {}, { requiresAuth = false, method = 'POST', query = {} } = {}) {
   let authToken = null;
   if (requiresAuth) {
     authToken = await getActiveToken();
     if (!authToken) {
-      throw new Error('Unauthorized: Please sign in as an administrator.');
+      throw new Error('Unauthorized: Please sign in to continue.');
     }
   }
 
   if (BACKEND_MODE === 'local_api') {
-    const url =
-      method === 'GET'
-        ? `/api/local?action=${encodeURIComponent(action)}`
-        : '/api/local';
+    const params = new URLSearchParams({ action, ...query });
+    const url = method === 'GET' ? `/api/local?${params.toString()}` : '/api/local';
     const res = await fetch(url, {
       method,
       headers: {
@@ -47,7 +45,8 @@ async function callBackend(action, payload = {}, { requiresAuth = false, method 
   }
 
   if (method === 'GET') {
-    const res = await fetch(`${APPS_SCRIPT_URL}?action=${encodeURIComponent(action)}`);
+    const params = new URLSearchParams({ action, ...query });
+    const res = await fetch(`${APPS_SCRIPT_URL}?${params.toString()}`);
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || 'Failed to load data from Apps Script');
     return data;
@@ -68,17 +67,66 @@ export const apiClient = {
   isBackendConnected: () => BACKEND_MODE === 'local_api' || isAppsScriptConfigured(),
   getBackendMode: () => BACKEND_MODE,
 
-  // Public
+  // Public Agency
   getPublicBundle: () => callBackend('getPublicBundle', {}, { method: 'GET' }),
   createEnquiry: (enquiry) => callBackend('createEnquiry', { payload: enquiry }),
 
-  // Admin Dashboard & Enquiries
+  // Public SaaS Builder & Published Tenant Sites
+  getTemplateGallery: () => callBackend('getTemplateGallery', {}, { method: 'GET' }),
+  getPublishedSite: (slug) => callBackend('getPublishedSite', {}, { method: 'GET', query: { slug } }),
+  createClientEnquiry: (tenantId, slug, payload) =>
+    callBackend('createClientEnquiry', { tenantId, slug, payload }),
+
+  // Session Role & Tenant Resolution
+  getMySessionRole: () => callBackend('getMySessionRole', {}, { requiresAuth: true }),
+  registerSelfServeTenant: (customer, initialConfig = null) =>
+    callBackend('registerSelfServeTenant', { customer, initialConfig }, { requiresAuth: true }),
+
+  // Client / Tenant Owner Studio & Portal
+  getTenantStudio: (tenantId) => callBackend('getTenantStudio', { tenantId }, { requiresAuth: true }),
+  saveTenantDraft: (tenantId, config, { autosave = false } = {}) =>
+    callBackend('saveTenantDraft', { tenantId, config, autosave }, { requiresAuth: true }),
+  applyTenantTemplate: (tenantId, templateId, customMeta = {}, initialConfig = null) =>
+    callBackend('applyTenantTemplate', { tenantId, templateId, customMeta, initialConfig }, { requiresAuth: true }),
+  publishTenantWebsite: (tenantId, config, note = '') =>
+    callBackend('publishTenantWebsite', { tenantId, config, note }, { requiresAuth: true }),
+  restoreTenantRevision: (tenantId, revisionId) =>
+    callBackend('restoreTenantRevision', { tenantId, revisionId }, { requiresAuth: true }),
+  addTenantMedia: (tenantId, asset) =>
+    callBackend('addTenantMedia', { tenantId, asset }, { requiresAuth: true }),
+  deleteTenantMedia: (tenantId, id) =>
+    callBackend('deleteTenantMedia', { tenantId, id }, { requiresAuth: true }),
+  getTenantEnquiries: (tenantId) =>
+    callBackend('getTenantEnquiries', { tenantId }, { requiresAuth: true }),
+  updateTenantEnquiry: (tenantId, id, updates) =>
+    callBackend('updateTenantEnquiry', { tenantId, id, updates }, { requiresAuth: true }),
+  deleteTenantEnquiry: (tenantId, id) =>
+    callBackend('deleteTenantEnquiry', { tenantId, id }, { requiresAuth: true }),
+
+  // Super Admin Agency Dashboard & Enquiries
   getDashboardStats: () => callBackend('getDashboardStats', {}, { requiresAuth: true }),
   getEnquiries: (filters = {}) => callBackend('getEnquiries', { filters }, { requiresAuth: true }),
   updateEnquiry: (id, updates) => callBackend('updateEnquiry', { id, updates }, { requiresAuth: true }),
   deleteEnquiry: (id) => callBackend('deleteEnquiry', { id }, { requiresAuth: true }),
 
-  // Admin CMS
+  // Super Admin Builder & Customer Management
+  getBuilderOverview: () => callBackend('getBuilderOverview', {}, { requiresAuth: true }),
+  createCustomerAccount: (customer, initialConfig = null) =>
+    callBackend('createCustomerAccount', { customer, initialConfig }, { requiresAuth: true }),
+  updateCustomerAccount: (id, updates) =>
+    callBackend('updateCustomerAccount', { id, updates }, { requiresAuth: true }),
+  deleteCustomerAccount: (id) =>
+    callBackend('deleteCustomerAccount', { id }, { requiresAuth: true }),
+  upsertPackage: (pkg) => callBackend('upsertPackage', { pkg }, { requiresAuth: true }),
+  deletePackage: (id) => callBackend('deletePackage', { id }, { requiresAuth: true }),
+  upsertTemplate: (template) => callBackend('upsertTemplate', { template }, { requiresAuth: true }),
+  deleteTemplate: (id) => callBackend('deleteTemplate', { id }, { requiresAuth: true }),
+  syncBuilderCatalog: (packages, templates) =>
+    callBackend('syncBuilderCatalog', { packages, templates }, { requiresAuth: true }),
+  getPlatformClientEnquiries: (tenantId = '') =>
+    callBackend('getPlatformClientEnquiries', { tenantId }, { requiresAuth: true }),
+
+  // Super Admin Agency CMS
   upsertService: (service) => callBackend('upsertService', { service }, { requiresAuth: true }),
   deleteService: (id) => callBackend('deleteService', { id }, { requiresAuth: true }),
 

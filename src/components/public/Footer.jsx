@@ -63,11 +63,35 @@ export function Footer() {
               ))}
               <li>
                 <Link
+                  to="/templates"
+                  className="text-slate-400 hover:text-cyan-300 transition"
+                >
+                  Website Templates
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/client/login"
+                  className="text-cyan-300 hover:text-white transition font-medium"
+                >
+                  Website Owner Login
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/client/register"
+                  className="text-slate-400 hover:text-cyan-300 transition"
+                >
+                  Create Free Account
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/admin/login"
                   className="inline-flex items-center gap-1.5 text-slate-400 hover:text-blue-400 transition"
                 >
                   <Lock className="w-3.5 h-3.5" />
-                  Admin Portal
+                  Super Admin Portal
                 </Link>
               </li>
             </ul>

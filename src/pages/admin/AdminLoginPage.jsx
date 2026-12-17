@@ -211,15 +211,23 @@ export function AdminLoginPage() {
             </button>
           </form>
 
-          <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              Provider: <strong className="text-slate-200 uppercase">{authInfo.provider}</strong>
-            </span>
-            <Link to="/" className="inline-flex items-center gap-1 text-cyan-300 hover:text-white">
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Back to Site
-            </Link>
+          <div className="pt-4 border-t border-white/10 space-y-2.5 text-xs text-slate-400">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                Provider: <strong className="text-slate-200 uppercase">{authInfo.provider}</strong>
+              </span>
+              <Link to="/" className="inline-flex items-center gap-1 text-cyan-300 hover:text-white">
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Back to Site
+              </Link>
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Managing your own business site?</span>
+              <Link to="/client/login" className="text-cyan-300 hover:underline font-medium">
+                Website Owner Login →
+              </Link>
+            </div>
           </div>
         </div>
       </div>

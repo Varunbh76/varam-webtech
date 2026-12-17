@@ -68,16 +68,34 @@ export function Navbar() {
               {item.label}
             </NavLink>
           ))}
+          <NavLink
+            to="/templates"
+            className={({ isActive }) =>
+              `px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
+                isActive
+                  ? 'bg-brand-gradient text-white shadow-md'
+                  : 'text-slate-300 hover:text-white hover:bg-white/5'
+              }`
+            }
+          >
+            Templates
+          </NavLink>
         </nav>
 
         {/* Desktop CTA */}
-        <div className="hidden lg:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-2.5 shrink-0">
           <Link
-            to="/contact"
-            className="cta-shimmer group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-brand-gradient transition-all duration-500 shadow-lg"
+            to="/client/login"
+            className="px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-semibold text-cyan-200 transition whitespace-nowrap"
+          >
+            Website Owner Login
+          </Link>
+          <Link
+            to="/client/register"
+            className="cta-shimmer group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-brand-gradient transition-all duration-500 shadow-lg whitespace-nowrap"
           >
             <Sparkles className="w-4 h-4" />
-            <span>Get a Free Quote</span>
+            <span>Create Website</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </Link>
         </div>
@@ -120,12 +138,30 @@ export function Navbar() {
                   {item.label}
                 </NavLink>
               ))}
+              <NavLink
+                to="/templates"
+                className={({ isActive }) =>
+                  `block px-4 py-3 rounded-xl text-base font-medium transition ${
+                    isActive
+                      ? 'bg-blue-600/20 text-cyan-300 border border-blue-500/30'
+                      : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                  }`
+                }
+              >
+                Templates
+              </NavLink>
+              <NavLink
+                to="/client/login"
+                className="block px-4 py-3 rounded-xl text-base font-medium text-cyan-300 bg-white/5 hover:bg-white/10 transition"
+              >
+                Website Owner Login
+              </NavLink>
               <Link
-                to="/contact"
+                to="/client/register"
                 className="mt-3 flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-blue-600 to-violet-600 shadow-lg"
               >
                 <Sparkles className="w-4 h-4" />
-                <span>Get a Free Quote</span>
+                <span>Create Your Website</span>
               </Link>
             </div>
           </motion.div>

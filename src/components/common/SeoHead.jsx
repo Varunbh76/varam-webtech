@@ -1,19 +1,31 @@
 import { useEffect } from 'react';
 import { useSiteData } from '../../context/SiteDataContext';
 
-export function SeoHead({ pageKey = 'home', titleOverride, descriptionOverride, canonicalPath = '/' }) {
+export function SeoHead({
+  pageKey = 'home',
+  title,
+  titleOverride,
+  description,
+  descriptionOverride,
+  keywords,
+  keywordsOverride,
+  path,
+  canonicalPath = '/',
+}) {
   const { siteData } = useSiteData();
   const seo = siteData.settings?.seo || {};
   const branding = siteData.settings?.branding || {};
   const pageMeta = seo.pages?.[pageKey] || {};
 
-  const title = titleOverride || pageMeta.title || seo.siteTitle || 'VarAm WebTech';
-  const description = descriptionOverride || pageMeta.description || seo.siteDescription || '';
+  const finalTitle = titleOverride || title || pageMeta.title || seo.siteTitle || 'VarAm WebTech';
+  const finalDescription = descriptionOverride || description || pageMeta.description || seo.siteDescription || '';
+  const finalKeywords = keywordsOverride || keywords || seo.keywords || '';
   const baseUrl = import.meta.env.VITE_SITE_URL || window.location.origin;
-  const canonicalUrl = `${baseUrl.replace(/\/$/, '')}${canonicalPath}`;
+  const resolvedPath = path || canonicalPath;
+  const canonicalUrl = `${baseUrl.replace(/\/$/, '')}${resolvedPath}`;
 
   useEffect(() => {
-    document.title = title;
+    document.title = finalTitle;
 
     const setMeta = (selector, attr, key, value) => {
       if (!value) return;
@@ -26,14 +38,14 @@ export function SeoHead({ pageKey = 'home', titleOverride, descriptionOverride, 
       el.setAttribute('content', value);
     };
 
-    setMeta('meta[name="description"]', 'name', 'description', description);
-    setMeta('meta[name="keywords"]', 'name', 'keywords', seo.keywords);
-    setMeta('meta[property="og:title"]', 'property', 'og:title', title);
-    setMeta('meta[property="og:description"]', 'property', 'og:description', description);
+    setMeta('meta[name="description"]', 'name', 'description', finalDescription);
+    setMeta('meta[name="keywords"]', 'name', 'keywords', finalKeywords);
+    setMeta('meta[property="og:title"]', 'property', 'og:title', finalTitle);
+    setMeta('meta[property="og:description"]', 'property', 'og:description', finalDescription);
     setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
     setMeta('meta[property="og:site_name"]', 'property', 'og:site_name', branding.companyName || 'VarAm WebTech');
-    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title);
-    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', finalTitle);
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', finalDescription);
 
     if (seo.gscVerificationTag) {
       setMeta('meta[name="google-site-verification"]', 'name', 'google-site-verification', seo.gscVerificationTag);
@@ -48,10 +60,10 @@ export function SeoHead({ pageKey = 'home', titleOverride, descriptionOverride, 
     canonical.setAttribute('href', canonicalUrl);
 
     if (branding.faviconUrl) {
-      let icon = document.querySelector('link[rel="icon"]');
+      const icon = document.querySelector('link[rel="icon"]');
       if (icon) icon.setAttribute('href', branding.faviconUrl);
     }
-  }, [title, description, canonicalUrl, seo.keywords, seo.gscVerificationTag, branding.companyName, branding.faviconUrl]);
+  }, [finalTitle, finalDescription, finalKeywords, canonicalUrl, seo.gscVerificationTag, branding.companyName, branding.faviconUrl]);
 
   return null;
 }

@@ -10,6 +10,7 @@ import {
   ExternalLink,
   Menu,
   X,
+  Blocks,
 } from 'lucide-react';
 import { BrandLogo } from '../common/BrandLogo';
 import { useAuth } from '../../context/AuthContext';
@@ -17,6 +18,7 @@ import { useSiteData } from '../../context/SiteDataContext';
 
 const ADMIN_LINKS = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/admin/builder', label: 'Builder & Clients', icon: Blocks },
   { to: '/admin/enquiries', label: 'Enquiries CRM', icon: Inbox },
   { to: '/admin/cms', label: 'Website CMS', icon: FileEdit },
   { to: '/admin/settings', label: 'Website Settings', icon: Settings },

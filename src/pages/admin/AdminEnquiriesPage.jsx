@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Search,
   Download,
@@ -8,6 +9,7 @@ import {
   X,
   RefreshCw,
   FileSpreadsheet,
+  UserPlus,
 } from 'lucide-react';
 import { apiClient } from '../../services/apiClient';
 import { useToast } from '../../components/common/ToastProvider';
@@ -520,6 +522,15 @@ export function AdminEnquiriesPage() {
             <div className="text-xs">
               <span className="text-slate-400">Internal Notes: </span>
               <span className="text-amber-200">{viewing.internalNotes || 'None'}</span>
+            </div>
+
+            <div className="pt-3 border-t border-white/10 flex justify-end gap-2">
+              <Link
+                to={`/admin/builder?provision=1&ownerName=${encodeURIComponent(viewing.fullName || '')}&businessName=${encodeURIComponent(viewing.businessName || '')}&email=${encodeURIComponent(viewing.email || '')}&mobile=${encodeURIComponent(viewing.mobile || '')}&category=${encodeURIComponent(viewing.businessType || 'Corporate Business')}&sourceEnquiryId=${encodeURIComponent(viewing.enquiryId || viewing.id || '')}`}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 text-xs font-semibold text-white hover:opacity-95"
+              >
+                <UserPlus className="w-4 h-4" /> Create Client Website Account
+              </Link>
             </div>
           </div>
         </div>
